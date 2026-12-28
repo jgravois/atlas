@@ -12,10 +12,13 @@
 	const darkMode = new MediaQuery('prefers-color-scheme: dark');
 	const theme = $derived(
 		darkMode.current
-			? { style: 'dark', overprint: '#f27db1', ink: '#dce6e3', halo: '#121a19' }
-			: { style: 'positron', overprint: '#a3195b', ink: '#17302e', halo: '#fff' }
+			? { style: 'dark', ink: '#dce6e3', halo: '#121a19' }
+			: { style: 'positron', ink: '#17302e', halo: '#fff' }
 	);
 	const styleUrl = $derived(`https://tiles.openfreemap.org/styles/${theme.style}`);
+	// Lime needs a dark outline to stand out on the light basemap.
+	const lime = '#a3e635';
+	const outline = '#17302e';
 	const clickable = ['pins', 'titles', 'route-targets'];
 
 	let container: HTMLDivElement;
@@ -106,12 +109,20 @@
 	function addLayers(map: Map) {
 		map.addSource('entries', { type: 'geojson', data: features(entries) });
 		map.addLayer({
+			id: 'route-outlines',
+			type: 'line',
+			source: 'entries',
+			filter: ['!=', ['geometry-type'], 'Point'],
+			layout: { 'line-join': 'round', 'line-cap': 'round' },
+			paint: { 'line-color': outline, 'line-width': 6 }
+		});
+		map.addLayer({
 			id: 'routes',
 			type: 'line',
 			source: 'entries',
 			filter: ['!=', ['geometry-type'], 'Point'],
 			layout: { 'line-join': 'round', 'line-cap': 'round' },
-			paint: { 'line-color': theme.overprint, 'line-width': 3 }
+			paint: { 'line-color': lime, 'line-width': 3 }
 		});
 		// A wide, invisible line that is easier to click than the visible one.
 		map.addLayer({
@@ -127,8 +138,8 @@
 			source: 'entries',
 			filter: ['==', ['geometry-type'], 'Point'],
 			paint: {
-				'circle-color': theme.overprint,
-				'circle-stroke-color': theme.halo,
+				'circle-color': lime,
+				'circle-stroke-color': outline,
 				'circle-stroke-width': 2
 			}
 		});
@@ -173,6 +184,7 @@
 		const selected: ExpressionSpecification = ['==', ['get', 'id'], selectedId ?? -1];
 		map.setPaintProperty('pins', 'circle-radius', ['case', selected, 10, 7]);
 		map.setPaintProperty('routes', 'line-width', ['case', selected, 5, 3]);
+		map.setPaintProperty('route-outlines', 'line-width', ['case', selected, 8, 6]);
 	});
 
 	let shownId: number | null | undefined;

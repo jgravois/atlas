@@ -5,8 +5,8 @@
 	--ink: light-dark(#17302e, #dce6e3);
 	--muted: light-dark(#546b68, #94a8a4);
 	--rule: light-dark(#cdd8d5, #2c3a37);
-	/* The map uses these pinks too: keep them in step with Map.svelte. */
-	--overprint: light-dark(#a3195b, #f27db1);
+	/* Bright lime is unreadable as text on a light page, so light mode uses a deeper one. */
+	--accent: light-dark(#4a770e, #a3e635);
 
 	color: var(--ink);
 	background: var(--paper);
@@ -33,11 +33,11 @@ h1 {
 }
 
 a {
-	color: var(--overprint);
+	color: var(--accent);
 	text-underline-offset: 0.15em;
 }
 
 :focus-visible {
-	outline: 2px solid var(--overprint);
+	outline: 2px solid var(--accent);
 	outline-offset: 3px;
 }

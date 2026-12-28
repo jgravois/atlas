@@ -64,7 +64,7 @@
 		padding: 0;
 		border: 0;
 		background: none;
-		color: var(--overprint);
+		color: var(--accent);
 		font: inherit;
 		text-decoration: underline;
 		text-underline-offset: 0.15em;
