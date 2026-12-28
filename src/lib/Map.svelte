@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
+	import { repairBasemap } from './basemap.ts';
 	import type { EntryGeometry, EntrySummary } from './types.ts';
 
 	let { entries, selectedId }: { entries: EntrySummary[]; selectedId: number | null } = $props();
@@ -74,6 +75,8 @@
 			created = new maplibre.Map({
 				container,
 				style: styleUrl,
+				// Also applies when the theme changes the style later.
+				transformStyle: (_, next) => repairBasemap(next),
 				bounds: bounds(selected.length ? selected : entries),
 				fitBoundsOptions: { padding: 60, maxZoom: 12 }
 			});
