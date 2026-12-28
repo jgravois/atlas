@@ -14,9 +14,9 @@ One person per deployment: its owner. Anyone else who wants a journal deploys th
 
 An entry has:
 
-- a title _(proposed: used in the list and on the map)_
+- a title, if you want one. Without it, the entry goes by its date label, such as "Summer 1994", and otherwise by its dates
 - a date, which can be approximate, such as "summer 1994" _(approximate dates in v1: proposed)_
-- a place on the map: a point, or a route from a TCX or GPX file
+- a place on the map: a pin, line, polygon, or circle, or a route from a TCX or GPX file. A circle can mean "somewhere around here"
 - longform markdown text
 - zero or more photo or album links
 - a visibility: public (the default) or hidden
@@ -26,7 +26,7 @@ An entry has:
 Anyone can browse the map and read public entries without logging in. To add to it, the author does this:
 
 1. Log in and see all of your entries on the map, including hidden ones.
-2. Add an entry by dropping in a TCX or GPX file or picking a place on the map.
+2. Add an entry by dropping a TCX or GPX file onto the map, or by drawing a place on it.
 3. If the file has timestamps, the date is prefilled. Correct it or enter it by hand.
 4. Write something, add photo links, hide the entry if it shouldn't be public, then save.
 5. Return later to browse the map, and read or edit entries.
@@ -38,10 +38,11 @@ Anyone can browse the map and read public entries without logging in. To add to 
 - Evergreen browsers only
 - Viewing entries works well on any screen size; authoring is designed for desktop
 - Light or dark to match the device, with no setting to change it
-- Create point entries, with a geocoder to find places
+- Draw pins, lines, polygons, and circles: see [decision 0008](decisions/0008-places-as-shapes.md)
+- Search for a place by name
 - Render markdown
 - Deployed on Fly.io, and easy for someone else to deploy as their own: see [decision 0004](decisions/0004-stack-and-hosting.md)
-- Edit and delete entries _(proposed)_
+- Edit and delete entries
 - TCX and GPX import. The back catalog is about three dozen meaningful rides, mostly TCX files from Garmin
 - Import several files at once, creating one hidden entry per file to review and publish _(proposed)_
 - Keep only the route and its times from imported files, and discard heart rate and other fitness data _(proposed)_
@@ -53,9 +54,9 @@ Anyone can browse the map and read public entries without logging in. To add to 
 ### Later
 
 - Passkeys, with the password to set up the first one and as a way back in
+- Date and place from a photo's EXIF data
 - Date picker or slider to filter the map
 - Next and previous entry, chronologically
-- Freehand lines and polygons
 - Random entry
 - Rich text editor
 - Clustering or vector tiles, if the number of entries calls for it
