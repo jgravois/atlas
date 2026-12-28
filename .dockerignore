@@ -1,0 +1,12 @@
+.git
+.devcontainer
+.env*
+.svelte-kit
+build
+data
+docs
+node_modules
+*.db
+*.db-*
+*.gpx
+*.tcx

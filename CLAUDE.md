@@ -40,6 +40,7 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 
 ## Docs
 
+- Update `docs/deploy.md` when settings or deployment steps change.
 - Update `docs/spec.md` when scope or behavior changes.
 - Record each significant choice as a new numbered file in `docs/decisions/`. To reverse one, add a new file and mark the old one as superseded.
 - Mark anything the user hasn't confirmed as _(proposed)_.

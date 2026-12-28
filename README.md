@@ -4,11 +4,11 @@
 
 A personal journal where the map is the way in. Each entry ties a memory to a time and a place.
 
-Each deployment is one person's journal. To keep your own, deploy your own copy.
+Each deployment is one person's journal. To keep your own, [deploy your own copy](docs/deploy.md).
 
 ## Status
 
-Early. You can browse a map of made-up entries and read them. You can also sign in, but writing, route import, and deployment are still to come.
+Early. You can browse a map of made-up entries and read them. You can also sign in, but writing and route import are still to come.
 
 ## Run it locally
 
@@ -34,6 +34,7 @@ Reading needs no setup. To sign in:
 ## Docs
 
 - [Spec](docs/spec.md): what atlas does, what's in scope, and what's still undecided
+- [Deploy your own](docs/deploy.md): put your own journal on Fly.io
 - [Decisions](docs/decisions/): significant choices and why they were made
 
 The first pass at this idea is [atlas-research](https://github.com/jgravois/atlas-research).
