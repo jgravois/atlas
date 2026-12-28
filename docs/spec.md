@@ -15,6 +15,7 @@ One person: its author. Someone close to them could also be given an account and
 An entry has:
 
 - an owner
+- a title _(proposed: used in the list and on the map)_
 - a date, which can be approximate, such as "summer 1994" _(approximate dates in v1: proposed)_
 - a place on the map: a point, or a route from a TCX or GPX file
 - longform markdown text

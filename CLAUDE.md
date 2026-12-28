@@ -6,6 +6,21 @@ A personal, map-based journal. Read `docs/spec.md` before planning a feature, an
 
 SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly.io.
 
+## Commands
+
+- `npm run dev`: start the dev server
+- `npm run seed`: add sample entries to an empty database
+- `npm run check`: type-check
+- `npm test`: run the tests
+- `npm run build`: build for production
+
+## Code
+
+- `src/lib/server/entries.ts`: all entry reads. They take a viewer, and hidden entries are filtered here.
+- `src/lib/server/schema.ts`: migrations. Append new ones, and never edit one that has shipped.
+- `src/lib/Map.svelte`: the map. It lives in the root layout, so it stays put between pages.
+- Files that Node runs directly (`scripts/`, tests, and what they import) use relative imports with a `.ts` extension.
+
 ## Rules
 
 - Enforce hidden entries on the server. Never send one, or its route or links, to anyone but its owner.

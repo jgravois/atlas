@@ -6,7 +6,19 @@ A personal journal where the map is the way in. Each entry ties a memory to a ti
 
 ## Status
 
-Planning. There is no code yet.
+Early. You can browse a map of made-up entries and read them. Login, writing, route import, and deployment come next.
+
+## Run it locally
+
+Needs Node 24 or later.
+
+```sh
+npm install
+npm run seed   # adds sample entries to data/atlas.db
+npm run dev
+```
+
+To start over, stop the dev server, delete the `data` folder, and seed again. Set `DATABASE_PATH` to use a different database file.
 
 ## Docs
 
