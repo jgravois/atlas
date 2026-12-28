@@ -4,6 +4,8 @@
 
 A personal journal where the map is the way in. Each entry ties a memory to a time and a place.
 
+Each deployment is one person's journal. To keep your own, deploy your own copy.
+
 ## Status
 
 Early. You can browse a map of made-up entries and read them. You can also sign in, but writing, route import, and deployment are still to come.
@@ -26,7 +28,7 @@ Reading needs no setup. To sign in:
 
 1. [Create a GitHub OAuth app](https://github.com/settings/applications/new) with the homepage URL `http://localhost:5173` and the callback URL `http://localhost:5173/login/github/callback`.
 2. Copy `.env.example` to `.env` and fill in the client ID and a new client secret.
-3. Give yourself an account: `npm run add-account -- <github-username>`
+3. Set `OWNER_GITHUB_ID` to the `id` shown at `https://api.github.com/users/<your-username>`. Only that account can sign in.
 4. Restart the dev server.
 
 ## Docs

@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { Account } from '../types.ts';
 
 export const SESSION_COOKIE = 'session';
 export const SESSION_SECONDS = 90 * 24 * 60 * 60;
@@ -8,30 +7,27 @@ export const SESSION_SECONDS = 90 * 24 * 60 * 60;
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 
 /** Returns the token to keep in the visitor's cookie. */
-export function createSession(db: DatabaseSync, accountId: number, now = Date.now()): string {
+export function createSession(db: DatabaseSync, githubId: number, now = Date.now()): string {
 	db.prepare('DELETE FROM session WHERE expires_at <= ?').run(now);
 	const token = randomBytes(32).toString('base64url');
-	db.prepare('INSERT INTO session (token_hash, account_id, expires_at) VALUES (?, ?, ?)').run(
+	db.prepare('INSERT INTO session (token_hash, github_id, expires_at) VALUES (?, ?, ?)').run(
 		hash(token),
-		accountId,
+		githubId,
 		now + SESSION_SECONDS * 1000
 	);
 	return token;
 }
 
-export function getSessionAccount(
+/** Returns the GitHub ID that signed in, or null if the session is unknown or over. */
+export function getSessionGithubId(
 	db: DatabaseSync,
 	token: string,
 	now = Date.now()
-): Account | null {
+): number | null {
 	const row = db
-		.prepare(
-			`SELECT account.id, username, display_name AS displayName
-			FROM session JOIN account ON account.id = session.account_id
-			WHERE token_hash = ? AND expires_at > ?`
-		)
-		.get(hash(token), now) as unknown as Account | undefined;
-	return row ? { ...row } : null;
+		.prepare('SELECT github_id FROM session WHERE token_hash = ? AND expires_at > ?')
+		.get(hash(token), now) as { github_id: number } | undefined;
+	return row?.github_id ?? null;
 }
 
 export function deleteSession(db: DatabaseSync, token: string): void {

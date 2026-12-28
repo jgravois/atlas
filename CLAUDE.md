@@ -10,26 +10,26 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 
 - `npm run dev`: start the dev server
 - `npm run seed`: add sample entries to an empty database
-- `npm run add-account -- <github-username>`: let someone sign in
 - `npm run check`: type-check
 - `npm test`: run the tests
 - `npm run build`: build for production
 
 ## Code
 
-- `src/lib/server/entries.ts`: all entry reads. They take a viewer, and hidden entries are filtered here.
-- `src/hooks.server.ts`: sets `locals.account` to whoever is signed in, or null.
+- `src/lib/server/entries.ts`: all entry reads. They take `isOwner`, and hidden entries are filtered here.
+- `src/hooks.server.ts`: sets `locals.isOwner`, which is true when the journal's owner is signed in.
 - `src/lib/server/schema.ts`: migrations. Append new ones, and never edit one that has shipped.
 - `src/lib/Map.svelte`: the map. It lives in the root layout, so it stays put between pages.
 - Files that Node runs directly (`scripts/`, tests, and what they import) use relative imports with a `.ts` extension.
 
 ## Rules
 
-- Enforce hidden entries on the server. Never send one, or its route or links, to anyone but its owner.
-- Every write must check that the logged-in account owns the entry.
+- Enforce hidden entries on the server. Never send one, or its route or links, to anyone but the owner.
+- Every write must check `locals.isOwner`.
 - Don't store photos. Atlas only keeps links to them.
 - Viewing must work on phones. Authoring only needs to work well on desktop.
-- Build for one author. Don't add features that only matter at product scale.
+- Each deployment is one person's journal. Don't model users in the database.
+- Anything that differs between deployments is a setting in `src/env.ts`, never a code change.
 - Never commit personal data, such as TCX or GPX files or the database.
 
 ## Commits

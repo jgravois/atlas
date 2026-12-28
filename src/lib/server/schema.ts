@@ -53,15 +53,60 @@ const migrations = [
 		-- Milliseconds since 1970.
 		expires_at INTEGER NOT NULL
 	) STRICT;
+	`,
+	// One journal per deployment: the owner is a setting, so accounts go away.
+	`
+	CREATE TABLE new_entry (
+		id INTEGER PRIMARY KEY,
+		title TEXT NOT NULL,
+		body TEXT NOT NULL DEFAULT '',
+		-- The earliest and latest day it could have been, or the days a trip spans.
+		starts_on TEXT NOT NULL CHECK (starts_on IS date(starts_on)),
+		ends_on TEXT NOT NULL CHECK (ends_on IS date(ends_on)),
+		-- Overrides how the date is shown, such as "Summer 1994".
+		date_label TEXT,
+		geometry TEXT NOT NULL
+			CHECK (json_extract(geometry, '$.type') IN ('Point', 'LineString', 'MultiLineString')),
+		hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1)),
+		created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		CHECK (ends_on >= starts_on)
+	) STRICT;
+	INSERT INTO new_entry
+		SELECT id, title, body, starts_on, ends_on, date_label, geometry, hidden, created_at, updated_at
+		FROM entry;
+	DROP TABLE entry;
+	ALTER TABLE new_entry RENAME TO entry;
+	CREATE INDEX entry_by_date ON entry (starts_on);
+
+	CREATE TABLE new_session (
+		-- A hash, so that a leaked database can't be used to sign in.
+		token_hash TEXT PRIMARY KEY,
+		-- Who signed in, so that changing the owner ends the old owner's sessions.
+		github_id INTEGER NOT NULL,
+		-- Milliseconds since 1970.
+		expires_at INTEGER NOT NULL
+	) STRICT;
+	INSERT INTO new_session
+		SELECT token_hash, github_id, expires_at
+		FROM session JOIN account ON account.id = session.account_id
+		WHERE github_id IS NOT NULL;
+	DROP TABLE session;
+	ALTER TABLE new_session RENAME TO session;
+	DROP TABLE account;
 	`
 ];
 
-export function migrate(db: DatabaseSync): void {
+/** `target` is only for testing older versions. */
+export function migrate(db: DatabaseSync, target = migrations.length): void {
 	const { user_version } = db.prepare('PRAGMA user_version').get() as { user_version: number };
-	for (let version = user_version; version < migrations.length; version++) {
+	// Rebuilding a table would otherwise delete the rows that refer to it.
+	db.exec('PRAGMA foreign_keys = OFF');
+	for (let version = user_version; version < target; version++) {
 		db.exec('BEGIN');
 		try {
 			db.exec(migrations[version]);
+			if (db.prepare('PRAGMA foreign_key_check').get()) throw new Error('Broken references');
 			db.exec(`PRAGMA user_version = ${version + 1}`);
 			db.exec('COMMIT');
 		} catch (error) {
@@ -69,4 +114,5 @@ export function migrate(db: DatabaseSync): void {
 			throw error;
 		}
 	}
+	db.exec('PRAGMA foreign_keys = ON');
 }

@@ -12,7 +12,7 @@
 	<ol>
 		{#each data.entries as entry (entry.id)}
 			<li>
-				<a href="/{entry.username}/{entry.id}">{entry.title}</a>
+				<a href="/entries/{entry.id}">{entry.title}</a>
 				<span>{entry.dateText}{entry.hidden ? ' (hidden)' : ''}</span>
 			</li>
 		{/each}
@@ -22,10 +22,8 @@
 {/if}
 
 <footer>
-	{#if data.account}
-		<form method="POST" action="/logout">
-			Signed in as {data.account.displayName}. <button>Sign out</button>
-		</form>
+	{#if data.isOwner}
+		<form method="POST" action="/logout"><button>Sign out</button></form>
 	{:else}
 		<form method="POST" action="/login/github"><button>Sign in with GitHub</button></form>
 	{/if}

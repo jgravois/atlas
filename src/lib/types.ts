@@ -2,15 +2,8 @@ import type { LineString, MultiLineString, Point } from 'geojson';
 
 export type EntryGeometry = Point | LineString | MultiLineString;
 
-export interface Account {
-	id: number;
-	username: string;
-	displayName: string;
-}
-
 export interface EntrySummary {
 	id: number;
-	username: string;
 	title: string;
 	/** How the date reads to a person, such as "Summer 1994". */
 	dateText: string;
@@ -25,7 +18,6 @@ export interface EntryLink {
 }
 
 export interface Entry extends EntrySummary {
-	author: string;
 	/** Rendered from markdown, with any raw HTML escaped. */
 	html: string;
 	links: EntryLink[];

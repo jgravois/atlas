@@ -13,7 +13,7 @@
 <article>
 	<header>
 		<h1>{entry.title}</h1>
-		<p>{entry.dateText}, by {entry.author}{entry.hidden ? ' (hidden)' : ''}</p>
+		<p>{entry.dateText}{entry.hidden ? ' (hidden)' : ''}</p>
 	</header>
 	<div class="body">{@html entry.html}</div>
 	<EntryLinks links={entry.links} />

@@ -1,6 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET } from '$app/env/private';
-import { findAccountByGithubId } from '#lib/server/accounts.ts';
+import { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, OWNER_GITHUB_ID } from '$app/env/private';
 import { getDb } from '#lib/server/db.ts';
 import { fetchGithubId, type LoginAttempt } from '#lib/server/github.ts';
 import { createSession, SESSION_COOKIE, SESSION_SECONDS } from '#lib/server/sessions.ts';
@@ -15,7 +14,7 @@ function parseAttempt(cookie: string | undefined): Partial<LoginAttempt> {
 }
 
 export const GET: RequestHandler = async ({ cookies, fetch, url }) => {
-	if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET) error(503, "Sign-in isn't set up yet");
+	if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET || !OWNER_GITHUB_ID) error(503, "Sign-in isn't set up yet");
 
 	const { state, verifier } = parseAttempt(cookies.get('login'));
 	cookies.delete('login', { path: '/login/github' });
@@ -39,11 +38,9 @@ export const GET: RequestHandler = async ({ cookies, fetch, url }) => {
 		error(502, "GitHub couldn't sign you in. Please try again");
 	}
 
-	const db = getDb();
-	const account = findAccountByGithubId(db, githubId);
-	if (!account) error(403, "Your GitHub account doesn't have access to write here");
+	if (githubId !== OWNER_GITHUB_ID) error(403, 'Only the owner of this journal can sign in');
 
-	cookies.set(SESSION_COOKIE, createSession(db, account.id), {
+	cookies.set(SESSION_COOKIE, createSession(getDb(), githubId), {
 		path: '/',
 		maxAge: SESSION_SECONDS
 	});

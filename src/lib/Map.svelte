@@ -48,8 +48,8 @@
 	function features(shown: EntrySummary[]): FeatureCollection {
 		return {
 			type: 'FeatureCollection',
-			features: shown.flatMap(({ id, username, title, geometry }) => {
-				const properties = { id, title, path: `/${username}/${id}` };
+			features: shown.flatMap(({ id, title, geometry }) => {
+				const properties = { id, title, path: `/entries/${id}` };
 				const pin = { type: 'Point' as const, coordinates: positions(geometry)[0] };
 				return [
 					...(geometry.type === 'Point' ? [] : [{ type: 'Feature' as const, properties, geometry }]),

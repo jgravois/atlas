@@ -8,13 +8,12 @@ Memory gets fuzzier with age, and paper journals have never lasted more than a c
 
 ## Who it's for
 
-One person: its author. Someone close to them could also be given an account and keep their own journal. It is not a product.
+One person per deployment: its owner. Anyone else who wants a journal deploys their own copy, with their own data. See [decision 0006](decisions/0006-one-journal-per-deployment.md).
 
 ## Entries
 
 An entry has:
 
-- an owner
 - a title _(proposed: used in the list and on the map)_
 - a date, which can be approximate, such as "summer 1994" _(approximate dates in v1: proposed)_
 - a place on the map: a point, or a route from a TCX or GPX file
@@ -41,7 +40,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 - Light or dark to match the device, with no setting to change it
 - Create point entries, with a geocoder to find places
 - Render markdown
-- Deployed on Fly.io: see [decision 0004](decisions/0004-stack-and-hosting.md)
+- Deployed on Fly.io, and easy for someone else to deploy as their own: see [decision 0004](decisions/0004-stack-and-hosting.md)
 - Edit and delete entries _(proposed)_
 - TCX and GPX import. The back catalog is about three dozen meaningful rides, mostly TCX files from Garmin
 - Import several files at once, creating one hidden entry per file to review and publish _(proposed)_
@@ -66,10 +65,9 @@ Anyone can browse the map and read public entries without logging in. To add to 
 - Offline support
 - Storing photos: see [decision 0003](decisions/0003-link-to-photos.md)
 - Productizing: no billing, marketing, or growth features
-- Open public signup _(proposed: accounts are created by invitation)_
+- Accounts, signup, or several authors in one deployment
 
 ## Open questions
 
 - **Location precision:** should a public entry be able to show an approximate place, for example near someone's home? Should routes have their start and end trimmed for the same reason?
-- **Shared memories:** can one entry belong to several people? See [decision 0001](decisions/0001-support-multiple-accounts.md).
 - **Backups:** where should the off-Fly copy of the database go?

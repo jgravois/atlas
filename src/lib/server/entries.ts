@@ -3,13 +3,8 @@ import { formatDates } from '../dates.ts';
 import type { Entry, EntryLink, EntrySummary } from '../types.ts';
 import { renderMarkdown } from './markdown.ts';
 
-/** The logged-in account's id, or null for the public. */
-export type Viewer = number | null;
-
 interface Row {
 	id: number;
-	username: string;
-	display_name: string;
 	title: string;
 	body: string;
 	starts_on: string;
@@ -19,17 +14,14 @@ interface Row {
 	hidden: number;
 }
 
-// Every read goes through this, so hidden entries only ever reach their owner.
+// Every read goes through this, so hidden entries only ever reach the owner.
 const visibleEntries = `
-	SELECT entry.*, account.username, account.display_name
-	FROM entry JOIN account ON account.id = entry.account_id
-	WHERE (entry.hidden = 0 OR entry.account_id = :viewer)
+	SELECT * FROM entry WHERE (hidden = 0 OR :isOwner)
 `;
 
 function summarize(row: Row): EntrySummary {
 	return {
 		id: row.id,
-		username: row.username,
 		title: row.title,
 		dateText: row.date_label ?? formatDates(row.starts_on, row.ends_on),
 		hidden: row.hidden === 1,
@@ -37,22 +29,17 @@ function summarize(row: Row): EntrySummary {
 	};
 }
 
-export function listEntries(db: DatabaseSync, viewer: Viewer): EntrySummary[] {
+export function listEntries(db: DatabaseSync, isOwner: boolean): EntrySummary[] {
 	const rows = db
-		.prepare(`${visibleEntries} ORDER BY entry.starts_on DESC, entry.id DESC`)
-		.all({ viewer }) as unknown as Row[];
+		.prepare(`${visibleEntries} ORDER BY starts_on DESC, id DESC`)
+		.all({ isOwner: Number(isOwner) }) as unknown as Row[];
 	return rows.map(summarize);
 }
 
-export function getEntry(
-	db: DatabaseSync,
-	viewer: Viewer,
-	username: string,
-	id: number
-): Entry | null {
+export function getEntry(db: DatabaseSync, isOwner: boolean, id: number): Entry | null {
 	const row = db
-		.prepare(`${visibleEntries} AND entry.id = :id AND account.username = :username`)
-		.get({ viewer, id, username }) as unknown as Row | undefined;
+		.prepare(`${visibleEntries} AND id = :id`)
+		.get({ isOwner: Number(isOwner), id }) as unknown as Row | undefined;
 	if (!row) return null;
 
 	const links = db
@@ -64,7 +51,6 @@ export function getEntry(
 
 	return {
 		...summarize(row),
-		author: row.display_name,
 		html: renderMarkdown(row.body),
 		links: links.map((link) => ({ ...link }))
 	};

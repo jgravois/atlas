@@ -3,6 +3,6 @@ import { listEntries } from '#lib/server/entries.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = ({ locals }) => ({
-	account: locals.account,
-	entries: listEntries(getDb(), locals.account?.id ?? null)
+	isOwner: locals.isOwner,
+	entries: listEntries(getDb(), locals.isOwner)
 });

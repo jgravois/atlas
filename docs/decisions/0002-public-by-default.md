@@ -12,7 +12,7 @@ Atlas was first imagined as fully public, with login only for authoring. That su
 - Anyone can read public entries without logging in.
 - New entries are public unless the author hides them.
 - Creating, editing, hiding, and deleting entries requires login.
-- _Proposed:_ a hidden entry is visible only to its owner, not to other accounts.
+- A hidden entry is visible only to the journal's owner.
 - _Proposed:_ the editor always shows whether an entry is public or hidden, before it is saved.
 
 ## Alternatives

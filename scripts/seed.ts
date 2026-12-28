@@ -4,7 +4,7 @@ import { openDb } from '../src/lib/server/db.ts';
 const path = process.env.DATABASE_PATH ?? 'data/atlas.db';
 const db = openDb(path);
 
-if (db.prepare('SELECT 1 FROM account LIMIT 1').get()) {
+if (db.prepare('SELECT 1 FROM entry LIMIT 1').get()) {
 	console.error(`${path} already has data, so nothing was added.`);
 	process.exit(1);
 }
@@ -78,12 +78,9 @@ Someone downstairs practiced the same song on the accordion all summer and never
 	}
 ];
 
-const account = db
-	.prepare('INSERT INTO account (username, display_name) VALUES (?, ?)')
-	.run('sample', 'Sample Author');
 const insertEntry = db.prepare(
-	`INSERT INTO entry (account_id, title, body, starts_on, ends_on, date_label, geometry, hidden)
-	VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+	`INSERT INTO entry (title, body, starts_on, ends_on, date_label, geometry, hidden)
+	VALUES (?, ?, ?, ?, ?, ?, ?)`
 );
 const insertLink = db.prepare(
 	'INSERT INTO entry_link (entry_id, position, url, image_url, caption) VALUES (?, ?, ?, ?, ?)'
@@ -91,7 +88,6 @@ const insertLink = db.prepare(
 
 for (const entry of entries) {
 	const { lastInsertRowid } = insertEntry.run(
-		account.lastInsertRowid,
 		entry.title,
 		entry.body,
 		entry.startsOn,
