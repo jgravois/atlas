@@ -1,0 +1,48 @@
+<script lang="ts">
+	import EntryLinks from '#lib/EntryLinks.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const entry = $derived(data.entry);
+</script>
+
+<svelte:head><title>{entry.title} · atlas</title></svelte:head>
+
+<nav><a href="/">All entries</a></nav>
+
+<article>
+	<header>
+		<h1>{entry.title}</h1>
+		<p>{entry.dateText}, by {entry.author}{entry.hidden ? ' (hidden)' : ''}</p>
+	</header>
+	<div class="body">{@html entry.html}</div>
+	<EntryLinks links={entry.links} />
+</article>
+
+<style>
+	nav {
+		margin-bottom: 1.5rem;
+	}
+
+	header p {
+		margin: 0.4rem 0 1.5rem;
+		color: var(--muted);
+	}
+
+	.body {
+		overflow-wrap: anywhere;
+	}
+
+	.body :global(img) {
+		max-width: 100%;
+	}
+
+	.body :global(pre) {
+		overflow-x: auto;
+	}
+
+	.body :global(blockquote) {
+		margin-inline: 1.5rem;
+		font-style: italic;
+	}
+</style>

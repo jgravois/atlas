@@ -1,0 +1,40 @@
+:root {
+	--paper: #f8faf9;
+	--ink: #17302e;
+	--muted: #546b68;
+	--rule: #cdd8d5;
+	--overprint: #a3195b;
+
+	color: var(--ink);
+	background: var(--paper);
+	font: 1.0625rem/1.6 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
+
+h1 {
+	margin: 0;
+	font-size: 1.9rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+
+a {
+	color: var(--overprint);
+	text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+	outline: 2px solid var(--overprint);
+	outline-offset: 3px;
+}
