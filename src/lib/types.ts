@@ -2,6 +2,12 @@ import type { LineString, MultiLineString, Point } from 'geojson';
 
 export type EntryGeometry = Point | LineString | MultiLineString;
 
+export interface Account {
+	id: number;
+	username: string;
+	displayName: string;
+}
+
 export interface EntrySummary {
 	id: number;
 	username: string;

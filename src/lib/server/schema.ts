@@ -40,6 +40,19 @@ const migrations = [
 	) STRICT;
 
 	CREATE INDEX entry_link_by_entry ON entry_link (entry_id, position);
+	`,
+	`
+	-- Null for accounts nobody can sign in to, such as the sample author.
+	ALTER TABLE account ADD COLUMN github_id INTEGER;
+	CREATE UNIQUE INDEX account_by_github_id ON account (github_id);
+
+	CREATE TABLE session (
+		-- A hash, so that a leaked database can't be used to sign in.
+		token_hash TEXT PRIMARY KEY,
+		account_id INTEGER NOT NULL REFERENCES account (id) ON DELETE CASCADE,
+		-- Milliseconds since 1970.
+		expires_at INTEGER NOT NULL
+	) STRICT;
 	`
 ];
 
