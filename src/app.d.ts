@@ -1,8 +1,10 @@
+import type { Account } from '#lib/types.ts';
+
 declare global {
 	namespace App {
 		interface Locals {
-			/** The logged-in account's id, or null for the public. */
-			viewer: number | null;
+			/** Who is signed in, or null for the public. */
+			account: Account | null;
 		}
 	}
 }

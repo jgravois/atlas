@@ -6,7 +6,7 @@ A personal journal where the map is the way in. Each entry ties a memory to a ti
 
 ## Status
 
-Early. You can browse a map of made-up entries and read them. Login, writing, route import, and deployment come next.
+Early. You can browse a map of made-up entries and read them. You can also sign in, but writing, route import, and deployment are still to come.
 
 ## Run it locally
 
@@ -19,6 +19,15 @@ npm run dev
 ```
 
 To start over, stop the dev server, delete the `data` folder, and seed again. Set `DATABASE_PATH` to use a different database file.
+
+### Sign in
+
+Reading needs no setup. To sign in:
+
+1. [Create a GitHub OAuth app](https://github.com/settings/applications/new) with the homepage URL `http://localhost:5173` and the callback URL `http://localhost:5173/login/github/callback`.
+2. Copy `.env.example` to `.env` and fill in the client ID and a new client secret.
+3. Give yourself an account: `npm run add-account -- <github-username>`
+4. Restart the dev server.
 
 ## Docs
 
