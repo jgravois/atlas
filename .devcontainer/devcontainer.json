@@ -1,0 +1,9 @@
+{
+  "image": "node:26",
+  "forwardPorts": [],
+  "customizations": {
+    "vscode": {
+      "extensions": []
+    }
+  }
+}
