@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { formatDates } from '../dates.ts';
+import { nameEntry } from '../dates.ts';
 import type { Entry, EntryLink, EntrySummary } from '../types.ts';
 import { renderMarkdown } from './markdown.ts';
 
@@ -22,8 +22,12 @@ const visibleEntries = `
 function summarize(row: Row): EntrySummary {
 	return {
 		id: row.id,
-		title: row.title,
-		dateText: row.date_label ?? formatDates(row.starts_on, row.ends_on),
+		...nameEntry({
+			title: row.title,
+			dateLabel: row.date_label,
+			startsOn: row.starts_on,
+			endsOn: row.ends_on
+		}),
 		hidden: row.hidden === 1,
 		geometry: JSON.parse(row.geometry)
 	};

@@ -14,7 +14,7 @@
 		{#each data.entries as entry (entry.id)}
 			<li>
 				<a href="/entries/{entry.id}">{entry.title}</a>
-				<span>{entry.dateText}{entry.hidden ? ' (hidden)' : ''}</span>
+				<span>{[entry.dateText, entry.hidden && 'hidden'].filter(Boolean).join(' · ')}</span>
 			</li>
 		{/each}
 	</ol>

@@ -53,8 +53,19 @@ test('dates can be exact, a range, or approximate', () => {
 	addEntry({ starts_on: '1994-06-01', ends_on: '1994-08-31', date_label: 'Summer 1994' });
 	const [exact, range, approximate] = listEntries(db, false).map((e) => e.dateText);
 	assert.equal(exact, 'January 1, 2003');
-	assert.match(range, /^May 2\s*–\s*9, 2002$/);
+	assert.match(range!, /^May 2\s*–\s*9, 2002$/);
 	assert.equal(approximate, 'Summer 1994');
+});
+
+test('an untitled entry goes by its date label, or else its dates', () => {
+	const names = (values: Record<string, string>) => {
+		const entry = getEntry(db, false, addEntry(values))!;
+		return [entry.title, entry.dateText];
+	};
+	const summer = { date_label: 'Summer 1994' };
+	assert.deepEqual(names({ title: 'Lisbon', ...summer }), ['Lisbon', 'Summer 1994']);
+	assert.deepEqual(names({ title: '', ...summer }), ['Summer 1994', null]);
+	assert.deepEqual(names({ title: '' }), ['January 1, 2020', null]);
 });
 
 test('markdown is rendered without raw HTML or script links', () => {

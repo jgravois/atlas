@@ -4,9 +4,10 @@ export type EntryGeometry = Point | LineString | MultiLineString;
 
 export interface EntrySummary {
 	id: number;
+	/** Its own title, or else its date. */
 	title: string;
-	/** How the date reads to a person, such as "Summer 1994". */
-	dateText: string;
+	/** How the date reads to a person, such as "Summer 1994". Null if it is already the title. */
+	dateText: string | null;
 	hidden: boolean;
 	geometry: EntryGeometry;
 }
