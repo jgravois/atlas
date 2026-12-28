@@ -3,6 +3,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	// VS Code forwards ports from a dev container over IPv4, but Vite can default to IPv6 only.
+	server: { host: '127.0.0.1' },
 	plugins: [
 		sveltekit({
 			compilerOptions: {
