@@ -39,12 +39,19 @@
 		border-right: 1px solid var(--rule);
 	}
 
+	/* On phones the whole page scrolls, so the map makes way for the text. */
 	@media (max-width: 48rem) {
 		.shell {
-			grid-template: 'map' 45dvh 'panel' 55dvh / 1fr;
+			display: block;
+		}
+
+		.map {
+			position: relative;
+			height: 45dvh;
 		}
 
 		main {
+			overflow-y: visible;
 			padding: 1.25rem;
 			border-right: 0;
 			border-top: 1px solid var(--rule);
