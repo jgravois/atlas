@@ -12,5 +12,10 @@ function githubId(value: string | undefined) {
 export const variables = defineEnvVars({
 	GITHUB_CLIENT_ID: { schema: optional, description: 'From the GitHub OAuth app' },
 	GITHUB_CLIENT_SECRET: { schema: optional, description: 'From the GitHub OAuth app' },
-	OWNER_GITHUB_ID: { schema: githubId, description: 'The only GitHub account that can sign in' }
+	OWNER_GITHUB_ID: { schema: githubId, description: 'The only GitHub account that can sign in' },
+	SITE_TITLE: {
+		public: true,
+		schema: (value) => value || 'atlas',
+		description: 'The name of this journal'
+	}
 });

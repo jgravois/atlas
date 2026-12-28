@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SITE_TITLE } from '$app/env/public';
 	import EntryLinks from '#lib/EntryLinks.svelte';
 	import type { PageProps } from './$types';
 
@@ -6,7 +7,7 @@
 	const entry = $derived(data.entry);
 </script>
 
-<svelte:head><title>{entry.title} · atlas</title></svelte:head>
+<svelte:head><title>{entry.title} · {SITE_TITLE}</title></svelte:head>
 
 <nav><a href="/">All entries</a></nav>
 

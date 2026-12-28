@@ -1,12 +1,13 @@
 <script lang="ts">
+	import { SITE_TITLE } from '$app/env/public';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>atlas</title></svelte:head>
+<svelte:head><title>{SITE_TITLE}</title></svelte:head>
 
-<h1>atlas</h1>
+<h1>{SITE_TITLE}</h1>
 
 {#if data.entries.length}
 	<ol>
