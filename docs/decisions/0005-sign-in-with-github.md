@@ -1,6 +1,6 @@
 # 0005: Sign in with GitHub
 
-- Status: accepted (items marked _proposed_ await confirmation)
+- Status: accepted, except that [0006](0006-one-journal-per-deployment.md) replaces accounts with a single owner
 - Date: 2026-12-28
 
 ## Context

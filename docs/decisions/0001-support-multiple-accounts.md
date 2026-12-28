@@ -1,6 +1,6 @@
 # 0001: Support multiple accounts, design for one
 
-- Status: accepted (items marked _proposed_ await confirmation)
+- Status: superseded by [0006](0006-one-journal-per-deployment.md)
 - Date: 2026-12-28
 
 ## Context
