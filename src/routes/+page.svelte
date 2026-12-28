@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { SITE_TITLE } from '$app/env/public';
+	import { useDraft } from '#lib/draft.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const draft = useDraft();
 </script>
 
 <svelte:head><title>{SITE_TITLE}</title></svelte:head>
@@ -10,7 +12,22 @@
 <h1>{SITE_TITLE}</h1>
 
 {#if data.isOwner}
-	<p class="write"><a class="button" href="/entries/new">New entry</a></p>
+	<div class="write">
+		<a class="button" href="/entries/new">New entry</a>
+		<label>
+			Or drop a TCX or GPX file on the map, or
+			<span class="text-button">choose one</span>
+			<input
+				type="file"
+				accept=".tcx,.gpx"
+				onchange={({ currentTarget }) => {
+					draft.importFiles([...(currentTarget.files ?? [])]);
+					// Lets the same file be chosen again.
+					currentTarget.value = '';
+				}}
+			/>
+		</label>
+	</div>
 {/if}
 
 {#if data.entries.length}
@@ -37,6 +54,28 @@
 <style>
 	.write {
 		margin: 1.25rem 0 0;
+	}
+
+	.write label {
+		display: block;
+		margin-top: 0.75rem;
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+
+	/* Hidden from sight, but still reachable by keyboard. */
+	.write input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		padding: 0;
+		opacity: 0;
+	}
+
+	.write label:focus-within span {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
 	}
 
 	ol {

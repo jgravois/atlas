@@ -11,7 +11,13 @@
 	import { boundsOf, drawable, isReshapable, pinPosition, positionsOf, type Bounds, type Shape } from './shapes.ts';
 	import type { EntryGeometry, EntrySummary } from './types.ts';
 
-	let { entries, selectedId }: { entries: EntrySummary[]; selectedId: number | null } = $props();
+	interface Props {
+		entries: EntrySummary[];
+		selectedId: number | null;
+		/** Whether ride files can be dropped here. */
+		canImport: boolean;
+	}
+	let { entries, selectedId, canImport }: Props = $props();
 
 	const draft = useDraft();
 	const DRAFT_ID = -1;
@@ -41,6 +47,19 @@
 	/** Goes up each time a basemap loads, because that clears the layers we added. */
 	let styleLoads = $state(0);
 	let failed = $state(false);
+	let dropping = $state(false);
+
+	const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
+
+	/** A file that misses the map would otherwise replace the page, and any unsaved writing. */
+	function guard(event: DragEvent) {
+		if (canImport && hasFiles(event)) event.preventDefault();
+	}
+
+	function drop(event: DragEvent) {
+		dropping = false;
+		if (canImport && hasFiles(event)) draft.importFiles(event.dataTransfer!.files);
+	}
 
 	function bounds(list: EntrySummary[]): Bounds | undefined {
 		if (list.length) return boundsOf(list.flatMap((entry) => positionsOf(drawable(entry))));
@@ -256,7 +275,22 @@
 	});
 </script>
 
-<div class="map" bind:this={container} role="region" aria-label="Map of entries"></div>
+<svelte:window ondragover={guard} ondrop={guard} />
+
+<div
+	class="map"
+	bind:this={container}
+	role="region"
+	aria-label="Map of entries"
+	ondragover={(event) => (dropping = canImport && hasFiles(event))}
+	ondragleave={() => (dropping = false)}
+	ondrop={drop}
+></div>
+{#if dropping}
+	<div class="drop">
+		<span>{draft.active ? 'Drop to use this route' : 'Drop to start a new entry'}</span>
+	</div>
+{/if}
 {#if map && draft.active}
 	<!-- A new basemap clears the drawing layers, so start the tools again. -->
 	{#key styleLoads}<Drawing {map} {lime} {outline} />{/key}
@@ -291,6 +325,23 @@
 		.map :global(.maplibregl-ctrl-attrib-button) {
 			filter: invert(1);
 		}
+	}
+
+	.drop {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		display: grid;
+		place-items: center;
+		border: 4px dashed var(--accent);
+		/* Lets the file land on the map underneath. */
+		pointer-events: none;
+	}
+
+	.drop span {
+		padding: 0.6rem 1rem;
+		border-radius: 6px;
+		background: var(--paper);
 	}
 
 	p {

@@ -8,7 +8,7 @@ Each deployment is one person's journal. To keep your own, [deploy your own copy
 
 ## Status
 
-Early. You can browse a map of made-up entries and read them. You can also sign in to write, edit, and delete entries, and draw where they happened. Importing rides comes next.
+Early. You can browse a map of made-up entries and read them. You can also sign in to write, edit, and delete entries, draw where they happened, and import rides from TCX and GPX files. It hasn't been deployed yet.
 
 ## Run it locally
 

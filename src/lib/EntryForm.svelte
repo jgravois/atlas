@@ -28,7 +28,8 @@
 	let links = $state(
 		(start.links ?? []).map((link) => ({ ...link, imageUrl: link.imageUrl ?? '' }))
 	);
-	let edited = $state(false);
+	// An imported route isn't saved yet either.
+	let edited = $state(untrack(() => entryId) === null && startShape !== null);
 	let saving = $state(false);
 	const unsaved = $derived(edited || draft.shape !== startShape);
 
@@ -228,13 +229,6 @@
 
 	.choice {
 		width: fit-content;
-	}
-
-	.problem {
-		margin: 0 0 1rem;
-		padding: 0.6rem 0.8rem;
-		border: 1px solid currentColor;
-		border-radius: 4px;
 	}
 
 	.actions {

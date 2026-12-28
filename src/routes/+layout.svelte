@@ -7,7 +7,7 @@
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
-	provideDraft();
+	const draft = provideDraft();
 	const selectedId = $derived(page.data.entry?.id ?? null);
 </script>
 
@@ -16,9 +16,17 @@
 </svelte:head>
 
 <div class="shell">
-	<div class="map"><Map entries={data.entries} {selectedId} /></div>
+	<div class="map"><Map entries={data.entries} {selectedId} canImport={data.isOwner} /></div>
 	{#key page.url.pathname}
-		<main>{@render children()}</main>
+		<main>
+			{#if draft.importProblem}
+				<p class="problem" role="alert">
+					{draft.importProblem}
+					<button class="text-button" onclick={() => (draft.importProblem = null)}>Dismiss</button>
+				</p>
+			{/if}
+			{@render children()}
+		</main>
 	{/key}
 </div>
 

@@ -91,3 +91,10 @@ input[type='radio'] {
 	text-underline-offset: 0.15em;
 	cursor: pointer;
 }
+
+.problem {
+	margin: 0 0 1rem;
+	padding: 0.6rem 0.8rem;
+	border: 1px solid currentColor;
+	border-radius: 4px;
+}

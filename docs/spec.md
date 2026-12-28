@@ -44,8 +44,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 - Deployed on Fly.io, and easy for someone else to deploy as their own: see [decision 0004](decisions/0004-stack-and-hosting.md)
 - Edit and delete entries
 - TCX and GPX import. The back catalog is about three dozen meaningful rides, mostly TCX files from Garmin
-- Import several files at once, creating one hidden entry per file to review and publish _(proposed)_
-- Keep only the route and its times from imported files, and discard heart rate and other fitness data _(proposed)_
+- Keep only the route and its dates from imported files, and discard heart rate and other fitness data
 - Links to photos and albums, with inline images where possible
 - Public reading, with login required for authoring and for seeing your own hidden entries
 - Hide or unhide individual entries
@@ -55,6 +54,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 
 - Passkeys, with the password to set up the first one and as a way back in
 - Date and place from a photo's EXIF data
+- Import several ride files at once
 - Date picker or slider to filter the map
 - Next and previous entry, chronologically
 - Random entry
