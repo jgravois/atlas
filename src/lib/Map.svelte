@@ -1,19 +1,27 @@
 <script lang="ts">
 	import type { FeatureCollection, Position } from 'geojson';
-	import type { ExpressionSpecification, GeoJSONSource, LngLatBoundsLike, Map } from 'maplibre-gl';
+	import type { ExpressionSpecification, GeoJSONSource, LngLatBoundsLike, Map, PointLike } from 'maplibre-gl';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import type { EntryGeometry, EntrySummary } from './types.ts';
 
 	let { entries, selectedId }: { entries: EntrySummary[]; selectedId: number | null } = $props();
 
-	const style = 'https://tiles.openfreemap.org/styles/positron';
-	const overprint = '#a3195b';
-	const ink = '#17302e';
+	const darkMode = new MediaQuery('prefers-color-scheme: dark');
+	const theme = $derived(
+		darkMode.current
+			? { style: 'dark', overprint: '#f27db1', ink: '#dce6e3', halo: '#121a19' }
+			: { style: 'positron', overprint: '#a3195b', ink: '#17302e', halo: '#fff' }
+	);
+	const styleUrl = $derived(`https://tiles.openfreemap.org/styles/${theme.style}`);
+	const clickable = ['pins', 'titles', 'route-targets'];
 
 	let container: HTMLDivElement;
 	let map = $state.raw<Map>();
+	/** Goes up each time a basemap loads, because that clears the layers we added. */
+	let styleLoads = $state(0);
 	let failed = $state(false);
 
 	function positions(geometry: EntryGeometry): Position[] {
@@ -62,16 +70,19 @@
 			const selected = entries.filter((entry) => entry.id === selectedId);
 			created = new maplibre.Map({
 				container,
-				style,
+				style: styleUrl,
 				bounds: bounds(selected.length ? selected : entries),
 				fitBoundsOptions: { padding: 60, maxZoom: 12 }
 			});
 			created.addControl(new maplibre.NavigationControl({ showCompass: false }));
 			const loading = created;
-			loading.once('style.load', () => {
+			shownStyle = styleUrl;
+			loading.on('style.load', () => {
 				addLayers(loading);
 				map = loading;
+				styleLoads++;
 			});
+			addPointer(loading);
 		}
 
 		start().catch((error) => {
@@ -85,6 +96,13 @@
 		};
 	});
 
+	let shownStyle: string;
+	$effect(() => {
+		if (!map || styleUrl === shownStyle) return;
+		shownStyle = styleUrl;
+		map.setStyle(styleUrl, { diff: false });
+	});
+
 	function addLayers(map: Map) {
 		map.addSource('entries', { type: 'geojson', data: features(entries) });
 		map.addLayer({
@@ -93,7 +111,7 @@
 			source: 'entries',
 			filter: ['!=', ['geometry-type'], 'Point'],
 			layout: { 'line-join': 'round', 'line-cap': 'round' },
-			paint: { 'line-color': overprint, 'line-width': 3 }
+			paint: { 'line-color': theme.overprint, 'line-width': 3 }
 		});
 		// A wide, invisible line that is easier to click than the visible one.
 		map.addLayer({
@@ -108,7 +126,11 @@
 			type: 'circle',
 			source: 'entries',
 			filter: ['==', ['geometry-type'], 'Point'],
-			paint: { 'circle-color': overprint, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 }
+			paint: {
+				'circle-color': theme.overprint,
+				'circle-stroke-color': theme.halo,
+				'circle-stroke-width': 2
+			}
 		});
 		map.addLayer({
 			id: 'titles',
@@ -123,17 +145,22 @@
 				'text-radial-offset': 1,
 				'text-justify': 'auto'
 			},
-			paint: { 'text-color': ink, 'text-halo-color': '#fff', 'text-halo-width': 1.5 }
+			paint: { 'text-color': theme.ink, 'text-halo-color': theme.halo, 'text-halo-width': 1.5 }
 		});
+	}
 
-		const layers = ['pins', 'titles', 'route-targets'];
+	function addPointer(map: Map) {
+		const entryAt = (point: PointLike) => {
+			// The layers are missing for a moment while a basemap loads.
+			const layers = clickable.filter((id) => map.getLayer(id));
+			return layers.length ? map.queryRenderedFeatures(point, { layers })[0] : undefined;
+		};
 		map.on('click', (event) => {
-			const [hit] = map.queryRenderedFeatures(event.point, { layers });
+			const hit = entryAt(event.point);
 			if (hit) goto(hit.properties.path);
 		});
 		map.on('mousemove', (event) => {
-			const hit = map.queryRenderedFeatures(event.point, { layers }).length > 0;
-			map.getCanvas().style.cursor = hit ? 'pointer' : '';
+			map.getCanvas().style.cursor = entryAt(event.point) ? 'pointer' : '';
 		});
 	}
 
@@ -142,7 +169,7 @@
 	});
 
 	$effect(() => {
-		if (!map) return;
+		if (!map || !styleLoads || !map.getLayer('pins')) return;
 		const selected: ExpressionSpecification = ['==', ['get', 'id'], selectedId ?? -1];
 		map.setPaintProperty('pins', 'circle-radius', ['case', selected, 10, 7]);
 		map.setPaintProperty('routes', 'line-width', ['case', selected, 5, 3]);
@@ -174,6 +201,28 @@
 	.map {
 		width: 100%;
 		height: 100%;
+	}
+
+	/* MapLibre's controls only come in light colors. */
+	@media (prefers-color-scheme: dark) {
+		.map :global(.maplibregl-ctrl-group),
+		.map :global(.maplibregl-ctrl-attrib) {
+			color: var(--ink);
+			background: var(--paper);
+		}
+
+		.map :global(.maplibregl-ctrl-group button + button) {
+			border-color: var(--rule);
+		}
+
+		.map :global(.maplibregl-ctrl-attrib a) {
+			color: inherit;
+		}
+
+		.map :global(.maplibregl-ctrl-icon),
+		.map :global(.maplibregl-ctrl-attrib-button) {
+			filter: invert(1);
+		}
 	}
 
 	p {

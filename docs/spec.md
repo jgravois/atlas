@@ -38,6 +38,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 
 - Evergreen browsers only
 - Viewing entries works well on any screen size; authoring is designed for desktop
+- Light or dark to match the device, with no setting to change it
 - Create point entries, with a geocoder to find places
 - Render markdown
 - Deployed on Fly.io: see [decision 0004](decisions/0004-stack-and-hosting.md)

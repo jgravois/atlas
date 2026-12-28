@@ -1,9 +1,12 @@
 :root {
-	--paper: #f8faf9;
-	--ink: #17302e;
-	--muted: #546b68;
-	--rule: #cdd8d5;
-	--overprint: #a3195b;
+	color-scheme: light dark;
+
+	--paper: light-dark(#f8faf9, #121a19);
+	--ink: light-dark(#17302e, #dce6e3);
+	--muted: light-dark(#546b68, #94a8a4);
+	--rule: light-dark(#cdd8d5, #2c3a37);
+	/* The map uses these pinks too: keep them in step with Map.svelte. */
+	--overprint: light-dark(#a3195b, #f27db1);
 
 	color: var(--ink);
 	background: var(--paper);
