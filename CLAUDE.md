@@ -30,6 +30,12 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 - Build for one author. Don't add features that only matter at product scale.
 - Never commit personal data, such as TCX or GPX files or the database.
 
+## Commits
+
+- Use [Conventional Commits](https://www.conventionalcommits.org/), such as `feat: import TCX routes`.
+- Keep commits atomic: one logical change each, with the project still working.
+- Leave out AI attribution, including `Co-Authored-By` trailers and "Generated with" lines, in commits and pull requests.
+
 ## Docs
 
 - Update `docs/spec.md` when scope or behavior changes.
