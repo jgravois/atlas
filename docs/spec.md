@@ -52,6 +52,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 
 ### Later
 
+- Passkeys, with the password to set up the first one and as a way back in
 - Date picker or slider to filter the map
 - Next and previous entry, chronologically
 - Freehand lines and polygons

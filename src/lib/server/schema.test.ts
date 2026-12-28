@@ -16,7 +16,7 @@ test('dropping accounts keeps entries, links, and sessions', () => {
 		INSERT INTO session (token_hash, account_id, expires_at) VALUES ('hash', 2, 5);
 	`);
 
-	migrate(db);
+	migrate(db, 3);
 
 	const entry = getEntry(db, true, 7);
 	assert.equal(entry?.title, 'Kept');

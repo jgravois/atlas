@@ -26,7 +26,7 @@
 	{#if data.isOwner}
 		<form method="POST" action="/logout"><button>Sign out</button></form>
 	{:else}
-		<form method="POST" action="/login/github"><button>Sign in with GitHub</button></form>
+		<a href="/login">Sign in</a>
 	{/if}
 </footer>
 
@@ -42,7 +42,7 @@
 		border-top: 1px solid var(--rule);
 	}
 
-	a {
+	li a {
 		display: block;
 		font-size: 1.15rem;
 		line-height: 1.35;

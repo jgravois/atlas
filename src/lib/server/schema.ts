@@ -94,6 +94,16 @@ const migrations = [
 	DROP TABLE session;
 	ALTER TABLE new_session RENAME TO session;
 	DROP TABLE account;
+	`,
+	// Sign-in changed from GitHub to a password, which ends existing sessions.
+	`
+	DROP TABLE session;
+	CREATE TABLE session (
+		-- A hash keyed with the owner's password. See sessions.ts.
+		token_hash TEXT PRIMARY KEY,
+		-- Milliseconds since 1970.
+		expires_at INTEGER NOT NULL
+	) STRICT;
 	`
 ];
 

@@ -24,12 +24,7 @@ To start over, stop the dev server, delete the `data` folder, and seed again. Se
 
 ### Sign in
 
-Reading needs no setup. To sign in:
-
-1. [Create a GitHub OAuth app](https://github.com/settings/applications/new) with the homepage URL `http://localhost:5173` and the callback URL `http://localhost:5173/login/github/callback`.
-2. Copy `.env.example` to `.env` and fill in the client ID and a new client secret.
-3. Set `OWNER_GITHUB_ID` to the `id` shown at `https://api.github.com/users/<your-username>`. Only that account can sign in.
-4. Restart the dev server.
+Reading needs no setup. To sign in, copy `.env.example` to `.env`, set `OWNER_PASSWORD`, and restart the dev server.
 
 ## Docs
 
