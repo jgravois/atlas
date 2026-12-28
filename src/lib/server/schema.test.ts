@@ -18,15 +18,16 @@ test('dropping accounts keeps entries, links, and sessions', () => {
 
 	migrate(db, 3);
 
-	const entry = getEntry(db, true, 7);
-	assert.equal(entry?.title, 'Kept');
-	assert.equal(entry?.hidden, true);
-	assert.equal(entry?.links.length, 1);
+	const entry = db.prepare('SELECT title, hidden FROM entry WHERE id = 7').get();
+	assert.deepEqual({ ...entry }, { title: 'Kept', hidden: 1 });
 	assert.deepEqual({ ...db.prepare('SELECT * FROM session').get() }, {
 		token_hash: 'hash',
 		github_id: 100,
 		expires_at: 5
 	});
+
+	migrate(db);
+	assert.equal(getEntry(db, true, 7)?.links.length, 1);
 
 	// Deleting an entry still takes its links with it.
 	db.exec('DELETE FROM entry');

@@ -70,6 +70,31 @@ Someone downstairs practiced the same song on the accordion all summer and never
 		geometry: { type: 'Point', coordinates: [135.785, 34.9949] }
 	},
 	{
+		startsOn: '1999-03-01',
+		endsOn: '1999-05-31',
+		dateLabel: 'Spring 1999',
+		body: `Somewhere in these hills we lost the trail and found a better one. I couldn't tell you which valley.`,
+		geometry: { type: 'Point', coordinates: [-4.2, 57.1] },
+		radius: 30_000
+	},
+	{
+		startsOn: '2016-06-18',
+		body: `Walked every street in the old town, some of them twice.`,
+		geometry: {
+			type: 'Polygon',
+			coordinates: [
+				[
+					[18.1063, 42.6421],
+					[18.1069, 42.6396],
+					[18.1108, 42.6392],
+					[18.1119, 42.6411],
+					[18.1093, 42.6428],
+					[18.1063, 42.6421]
+				]
+			]
+		}
+	},
+	{
 		title: 'A hidden entry',
 		startsOn: '2015-05-05',
 		body: `If you can read this without logging in, something is broken.`,
@@ -79,8 +104,8 @@ Someone downstairs practiced the same song on the accordion all summer and never
 ];
 
 const insertEntry = db.prepare(
-	`INSERT INTO entry (title, body, starts_on, ends_on, date_label, geometry, hidden)
-	VALUES (?, ?, ?, ?, ?, ?, ?)`
+	`INSERT INTO entry (title, body, starts_on, ends_on, date_label, geometry, radius, hidden)
+	VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
 );
 const insertLink = db.prepare(
 	'INSERT INTO entry_link (entry_id, position, url, image_url, caption) VALUES (?, ?, ?, ?, ?)'
@@ -88,12 +113,13 @@ const insertLink = db.prepare(
 
 for (const entry of entries) {
 	const { lastInsertRowid } = insertEntry.run(
-		entry.title,
+		entry.title ?? '',
 		entry.body,
 		entry.startsOn,
 		entry.endsOn ?? entry.startsOn,
 		entry.dateLabel ?? null,
 		JSON.stringify(entry.geometry),
+		entry.radius ?? null,
 		entry.hidden ? 1 : 0
 	);
 	entry.links?.forEach((link, i) =>

@@ -15,13 +15,14 @@ function addEntry(values: Record<string, string | number | null> = {}) {
 		ends_on: '2020-01-01',
 		date_label: null,
 		geometry: '{"type":"Point","coordinates":[1,2]}',
+		radius: null,
 		hidden: 0,
 		...values
 	};
 	const result = db
 		.prepare(
-			`INSERT INTO entry (title, body, starts_on, ends_on, date_label, geometry, hidden)
-			VALUES (:title, :body, :starts_on, :ends_on, :date_label, :geometry, :hidden)`
+			`INSERT INTO entry (title, body, starts_on, ends_on, date_label, geometry, radius, hidden)
+			VALUES (:title, :body, :starts_on, :ends_on, :date_label, :geometry, :radius, :hidden)`
 		)
 		.run(row);
 	return Number(result.lastInsertRowid);
@@ -75,10 +76,20 @@ test('markdown is rendered without raw HTML or script links', () => {
 	assert.doesNotMatch(html, /<img|href/);
 });
 
+test('every kind of shape can be saved', () => {
+	const line = '{"type":"LineString","coordinates":[[1,2],[3,4]]}';
+	const area = '{"type":"Polygon","coordinates":[[[0,0],[1,0],[1,1],[0,0]]]}';
+	assert.equal(getEntry(db, false, addEntry({ geometry: line }))?.radius, null);
+	assert.equal(getEntry(db, false, addEntry({ geometry: area }))?.geometry.type, 'Polygon');
+	assert.equal(getEntry(db, false, addEntry({ radius: 500 }))?.radius, 500);
+});
+
 test('invalid dates, geometry, and links are rejected', () => {
 	assert.throws(() => addEntry({ starts_on: '2020-02-30' }));
 	assert.throws(() => addEntry({ starts_on: '2020-01-02' }));
-	assert.throws(() => addEntry({ geometry: '{"type":"Polygon","coordinates":[]}' }));
+	assert.throws(() => addEntry({ geometry: '{"type":"Feature"}' }));
+	assert.throws(() => addEntry({ radius: 0 }));
+	assert.throws(() => addEntry({ radius: 5, geometry: '{"type":"LineString","coordinates":[]}' }));
 	const id = addEntry();
 	assert.throws(() =>
 		db.prepare('INSERT INTO entry_link (entry_id, url) VALUES (?, ?)').run(id, 'javascript:alert(1)')

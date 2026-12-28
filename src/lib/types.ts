@@ -1,6 +1,6 @@
-import type { LineString, MultiLineString, Point } from 'geojson';
+import type { LineString, MultiLineString, Point, Polygon } from 'geojson';
 
-export type EntryGeometry = Point | LineString | MultiLineString;
+export type EntryGeometry = Point | LineString | MultiLineString | Polygon;
 
 export interface EntrySummary {
 	id: number;
@@ -10,6 +10,8 @@ export interface EntrySummary {
 	dateText: string | null;
 	hidden: boolean;
 	geometry: EntryGeometry;
+	/** In meters. Makes a point into a circle. */
+	radius: number | null;
 }
 
 export interface EntryLink {

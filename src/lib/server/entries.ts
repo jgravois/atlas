@@ -11,6 +11,7 @@ interface Row {
 	ends_on: string;
 	date_label: string | null;
 	geometry: string;
+	radius: number | null;
 	hidden: number;
 }
 
@@ -29,7 +30,8 @@ function summarize(row: Row): EntrySummary {
 			endsOn: row.ends_on
 		}),
 		hidden: row.hidden === 1,
-		geometry: JSON.parse(row.geometry)
+		geometry: JSON.parse(row.geometry),
+		radius: row.radius
 	};
 }
 

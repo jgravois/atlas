@@ -1,11 +1,12 @@
 <script lang="ts">
-	import type { FeatureCollection, Position } from 'geojson';
-	import type { ExpressionSpecification, GeoJSONSource, LngLatBoundsLike, Map, PointLike } from 'maplibre-gl';
+	import type { FeatureCollection } from 'geojson';
+	import type { ExpressionSpecification, GeoJSONSource, Map, PointLike } from 'maplibre-gl';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { repairBasemap } from './basemap.ts';
+	import { boundsOf, drawable, pinPosition, positionsOf, type Bounds, type Shape } from './shapes.ts';
 	import type { EntryGeometry, EntrySummary } from './types.ts';
 
 	let { entries, selectedId }: { entries: EntrySummary[]; selectedId: number | null } = $props();
@@ -20,7 +21,7 @@
 	// Lime needs a dark outline to stand out on the light basemap.
 	const lime = '#a3e635';
 	const outline = '#17302e';
-	const clickable = ['pins', 'titles', 'route-targets'];
+	const clickable = ['pins', 'titles', 'route-targets', 'areas'];
 
 	let container: HTMLDivElement;
 	let map = $state.raw<Map>();
@@ -28,29 +29,26 @@
 	let styleLoads = $state(0);
 	let failed = $state(false);
 
-	function positions(geometry: EntryGeometry): Position[] {
-		if (geometry.type === 'Point') return [geometry.coordinates];
-		return geometry.type === 'LineString' ? geometry.coordinates : geometry.coordinates.flat();
+	function bounds(shown: EntrySummary[]): Bounds | undefined {
+		if (shown.length) return boundsOf(shown.flatMap((entry) => positionsOf(drawable(entry))));
 	}
 
-	function bounds(shown: EntrySummary[]): LngLatBoundsLike | undefined {
-		let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity];
-		for (const [lng, lat] of shown.flatMap((entry) => positions(entry.geometry))) {
-			west = Math.min(west, lng);
-			south = Math.min(south, lat);
-			east = Math.max(east, lng);
-			north = Math.max(north, lat);
-		}
-		return west === Infinity ? undefined : [west, south, east, north];
-	}
+	/** How far to zoom in on a shape at most. A lone pin needs its surroundings to make sense. */
+	const closest = (shape: Shape) => (drawable(shape).type === 'Point' ? 9 : 15);
 
-	/** Each entry gets a pin, and routes get a line too, so they can be found when zoomed out. */
+	/** Each entry gets a pin, and lines and areas are drawn too, so all can be found when zoomed out. */
 	function features(shown: EntrySummary[]): FeatureCollection {
 		return {
 			type: 'FeatureCollection',
-			features: shown.flatMap(({ id, title, geometry }) => {
-				const properties = { id, title, path: `/entries/${id}` };
-				const pin = { type: 'Point' as const, coordinates: positions(geometry)[0] };
+			features: shown.flatMap((entry) => {
+				const geometry = drawable(entry);
+				const properties = {
+					id: entry.id,
+					title: entry.title,
+					path: `/entries/${entry.id}`,
+					pinUntil: pinUntil(geometry)
+				};
+				const pin = { type: 'Point' as const, coordinates: pinPosition(geometry) };
 				return [
 					...(geometry.type === 'Point' ? [] : [{ type: 'Feature' as const, properties, geometry }]),
 					{ type: 'Feature' as const, properties, geometry: pin }
@@ -58,6 +56,23 @@
 			})
 		};
 	}
+
+	const maxZoom = 24;
+	/** The zoom at which an area is wide enough to see, where a pin would suggest an exact spot. */
+	function pinUntil(geometry: EntryGeometry): number {
+		if (geometry.type !== 'Polygon') return maxZoom;
+		const [west, , east] = boundsOf(positionsOf(geometry));
+		return Math.min(maxZoom, Math.log2((60 * 360) / (512 * Math.max(east - west, 1e-9))));
+	}
+	const pinOpacity = [
+		'step',
+		['zoom'],
+		1,
+		...Array.from({ length: maxZoom }, (_, zoom) => [
+			zoom,
+			['case', ['<', ['get', 'pinUntil'], zoom], 0, 1]
+		]).flat()
+	] as unknown as ExpressionSpecification;
 
 	onMount(() => {
 		let removed = false;
@@ -78,7 +93,7 @@
 				// Also applies when the theme changes the style later.
 				transformStyle: (_, next) => repairBasemap(next),
 				bounds: bounds(selected.length ? selected : entries),
-				fitBoundsOptions: { padding: 60, maxZoom: 12 }
+				fitBoundsOptions: { padding: 60, maxZoom: selected[0] ? closest(selected[0]) : 12 }
 			});
 			created.addControl(new maplibre.NavigationControl({ showCompass: false }));
 			const loading = created;
@@ -112,6 +127,13 @@
 	function addLayers(map: Map) {
 		map.addSource('entries', { type: 'geojson', data: features(entries) });
 		map.addLayer({
+			id: 'areas',
+			type: 'fill',
+			source: 'entries',
+			filter: ['==', ['geometry-type'], 'Polygon'],
+			paint: { 'fill-color': lime, 'fill-opacity': 0.2 }
+		});
+		map.addLayer({
 			id: 'route-outlines',
 			type: 'line',
 			source: 'entries',
@@ -143,7 +165,9 @@
 			paint: {
 				'circle-color': lime,
 				'circle-stroke-color': outline,
-				'circle-stroke-width': 2
+				'circle-stroke-width': 2,
+				'circle-opacity': pinOpacity,
+				'circle-stroke-opacity': pinOpacity
 			}
 		});
 		map.addLayer({
@@ -200,10 +224,12 @@
 
 		const entry = entries.find((entry) => entry.id === selectedId);
 		if (!entry) return;
-		// Routes zoom to fit. Pins stay wide enough to show where in the world they are.
-		const maxZoom = Math.max(map.getZoom(), entry.geometry.type === 'Point' ? 9 : 12);
+		// Routes and areas zoom to fit. Pins stay wide enough to show where in the world they are.
 		// MapLibre skips the animation for people who prefer reduced motion.
-		map.fitBounds(bounds([entry])!, { padding: 60, maxZoom });
+		map.fitBounds(bounds([entry])!, {
+			padding: 60,
+			maxZoom: Math.max(map.getZoom(), closest(entry))
+		});
 	});
 </script>
 

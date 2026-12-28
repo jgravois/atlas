@@ -104,6 +104,37 @@ const migrations = [
 		-- Milliseconds since 1970.
 		expires_at INTEGER NOT NULL
 	) STRICT;
+	`,
+	// Adds polygons, and a radius for circles.
+	`
+	CREATE TABLE new_entry (
+		id INTEGER PRIMARY KEY,
+		-- Empty when the entry goes by its date.
+		title TEXT NOT NULL DEFAULT '',
+		body TEXT NOT NULL DEFAULT '',
+		-- The earliest and latest day it could have been, or the days a trip spans.
+		starts_on TEXT NOT NULL CHECK (starts_on IS date(starts_on)),
+		ends_on TEXT NOT NULL CHECK (ends_on IS date(ends_on)),
+		-- Overrides how the date is shown, such as "Summer 1994".
+		date_label TEXT,
+		geometry TEXT NOT NULL CHECK (
+			json_extract(geometry, '$.type') IN ('Point', 'LineString', 'MultiLineString', 'Polygon')
+		),
+		-- In meters. Makes a point into a circle.
+		radius REAL CHECK (
+			radius IS NULL OR (radius > 0 AND json_extract(geometry, '$.type') = 'Point')
+		),
+		hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1)),
+		created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		CHECK (ends_on >= starts_on)
+	) STRICT;
+	INSERT INTO new_entry
+		SELECT id, title, body, starts_on, ends_on, date_label, geometry, NULL, hidden, created_at, updated_at
+		FROM entry;
+	DROP TABLE entry;
+	ALTER TABLE new_entry RENAME TO entry;
+	CREATE INDEX entry_by_date ON entry (starts_on);
 	`
 ];
 
