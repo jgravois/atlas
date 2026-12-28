@@ -1,6 +1,6 @@
 # 0005: Sign in with GitHub
 
-- Status: accepted, except that [0006](0006-one-journal-per-deployment.md) replaces accounts with a single owner
+- Status: superseded by [0007](0007-sign-in-with-a-password.md)
 - Date: 2026-12-28
 
 ## Context

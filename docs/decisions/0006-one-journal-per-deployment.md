@@ -1,6 +1,6 @@
 # 0006: One journal per deployment
 
-- Status: accepted
+- Status: accepted, except that [0007](0007-sign-in-with-a-password.md) replaces `OWNER_GITHUB_ID` with a password
 - Date: 2026-12-28
 - Supersedes: [0001](0001-support-multiple-accounts.md), and the accounts in [0005](0005-sign-in-with-github.md)
 
