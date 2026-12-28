@@ -3,7 +3,9 @@
   "forwardPorts": [],
   "customizations": {
     "vscode": {
-      "extensions": []
+      "extensions": [
+        "qwtel.sqlite-viewer"
+      ]
     }
   }
 }
