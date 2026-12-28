@@ -87,11 +87,11 @@ export function pinPosition(geometry: EntryGeometry): Position {
 	return [(west + east) / 2, (south + north) / 2];
 }
 
-/** Whether a shape has few enough points to drag around by hand. */
+/** Whether a shape was likely drawn by hand. Recorded routes stay as they were recorded. */
 export function isReshapable({ geometry }: Shape): boolean {
 	if (geometry.type === 'MultiLineString') return false;
 	if (geometry.type === 'Polygon' && geometry.coordinates.length > 1) return false;
-	return positionsOf(geometry).length <= 200;
+	return positionsOf(geometry).length <= 40;
 }
 
 const isPosition = (value: unknown): value is Position =>
