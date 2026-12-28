@@ -86,3 +86,49 @@ export function pinPosition(geometry: EntryGeometry): Position {
 	const [west, south, east, north] = boundsOf(geometry.coordinates[0]);
 	return [(west + east) / 2, (south + north) / 2];
 }
+
+/** Whether a shape has few enough points to drag around by hand. */
+export function isReshapable({ geometry }: Shape): boolean {
+	if (geometry.type === 'MultiLineString') return false;
+	if (geometry.type === 'Polygon' && geometry.coordinates.length > 1) return false;
+	return positionsOf(geometry).length <= 200;
+}
+
+const isPosition = (value: unknown): value is Position =>
+	Array.isArray(value) &&
+	value.length === 2 &&
+	value.every(Number.isFinite) &&
+	Math.abs(value[0]) <= 360 &&
+	Math.abs(value[1]) <= 90;
+
+const isPath = (value: unknown, min: number): value is Position[] =>
+	Array.isArray(value) && value.length >= min && value.every(isPosition);
+
+const isRing = (value: unknown) =>
+	isPath(value, 4) && value[0].every((number, i) => number === value.at(-1)![i]);
+
+/** Checks a shape that came from a browser. Returns null if it isn't one we can keep. */
+export function parseShape(geometry: unknown, radius: unknown): Shape | null {
+	if (typeof geometry !== 'object' || geometry === null) return null;
+	const { type, coordinates } = geometry as { type?: unknown; coordinates?: unknown };
+	const valid =
+		(type === 'Point' && isPosition(coordinates)) ||
+		(type === 'LineString' && isPath(coordinates, 2)) ||
+		(type === 'MultiLineString' &&
+			Array.isArray(coordinates) &&
+			coordinates.length > 0 &&
+			coordinates.every((path) => isPath(path, 2))) ||
+		(type === 'Polygon' &&
+			Array.isArray(coordinates) &&
+			coordinates.length > 0 &&
+			coordinates.every(isRing));
+	if (!valid) return null;
+
+	if (radius !== null) {
+		if (type !== 'Point' || typeof radius !== 'number') return null;
+		// Half the distance from pole to pole: anything more isn't a circle on a map.
+		if (!(radius > 0 && radius <= 10_000_000)) return null;
+	}
+	// Rebuilt, so that nothing else in the object is saved.
+	return { geometry: { type, coordinates } as EntryGeometry, radius };
+}

@@ -30,7 +30,9 @@
 	},
 	"dependencies": {
 		"maplibre-gl": "^6.23.1",
-		"markdown-it": "^15.2.2"
+		"markdown-it": "^15.2.2",
+		"terra-draw": "^1.42.1",
+		"terra-draw-maplibre-gl-adapter": "^1.5.0"
 	},
 	"engines": {
 		"node": ">=24"

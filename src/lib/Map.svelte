@@ -5,11 +5,24 @@
 	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
+	import Drawing from './Drawing.svelte';
+	import { useDraft } from './draft.svelte.ts';
 	import { repairBasemap } from './basemap.ts';
-	import { boundsOf, drawable, pinPosition, positionsOf, type Bounds, type Shape } from './shapes.ts';
+	import { boundsOf, drawable, isReshapable, pinPosition, positionsOf, type Bounds, type Shape } from './shapes.ts';
 	import type { EntryGeometry, EntrySummary } from './types.ts';
 
 	let { entries, selectedId }: { entries: EntrySummary[]; selectedId: number | null } = $props();
+
+	const draft = useDraft();
+	const DRAFT_ID = -1;
+	/** What the map shows: while writing, the draft stands in for the entry being changed. */
+	const shown = $derived.by((): EntrySummary[] => {
+		if (!draft.active) return entries;
+		const others = entries.filter((entry) => entry.id !== draft.entryId);
+		// Terra Draw shows shapes that can be dragged, and long routes are left to us.
+		if (!draft.shape || isReshapable(draft.shape)) return others;
+		return [...others, { ...draft.shape, id: DRAFT_ID, title: '', dateText: null, hidden: false }];
+	});
 
 	const darkMode = new MediaQuery('prefers-color-scheme: dark');
 	const theme = $derived(
@@ -29,18 +42,18 @@
 	let styleLoads = $state(0);
 	let failed = $state(false);
 
-	function bounds(shown: EntrySummary[]): Bounds | undefined {
-		if (shown.length) return boundsOf(shown.flatMap((entry) => positionsOf(drawable(entry))));
+	function bounds(list: EntrySummary[]): Bounds | undefined {
+		if (list.length) return boundsOf(list.flatMap((entry) => positionsOf(drawable(entry))));
 	}
 
 	/** How far to zoom in on a shape at most. A lone pin needs its surroundings to make sense. */
 	const closest = (shape: Shape) => (drawable(shape).type === 'Point' ? 9 : 15);
 
 	/** Each entry gets a pin, and lines and areas are drawn too, so all can be found when zoomed out. */
-	function features(shown: EntrySummary[]): FeatureCollection {
+	function features(list: EntrySummary[]): FeatureCollection {
 		return {
 			type: 'FeatureCollection',
-			features: shown.flatMap((entry) => {
+			features: list.flatMap((entry) => {
 				const geometry = drawable(entry);
 				const properties = {
 					id: entry.id,
@@ -125,7 +138,7 @@
 	});
 
 	function addLayers(map: Map) {
-		map.addSource('entries', { type: 'geojson', data: features(entries) });
+		map.addSource('entries', { type: 'geojson', data: features(shown) });
 		map.addLayer({
 			id: 'areas',
 			type: 'fill',
@@ -194,24 +207,37 @@
 			return layers.length ? map.queryRenderedFeatures(point, { layers })[0] : undefined;
 		};
 		map.on('click', (event) => {
+			if (draft.active) return;
 			const hit = entryAt(event.point);
 			if (hit) goto(hit.properties.path);
 		});
 		map.on('mousemove', (event) => {
+			if (draft.active) return;
 			map.getCanvas().style.cursor = entryAt(event.point) ? 'pointer' : '';
 		});
 	}
 
 	$effect(() => {
-		map?.getSource<GeoJSONSource>('entries')?.setData(features(entries));
+		map?.getSource<GeoJSONSource>('entries')?.setData(features(shown));
 	});
 
 	$effect(() => {
 		if (!map || !styleLoads || !map.getLayer('pins')) return;
-		const selected: ExpressionSpecification = ['==', ['get', 'id'], selectedId ?? -1];
+		const selected: ExpressionSpecification = ['==', ['get', 'id'], draft.active ? DRAFT_ID : (selectedId ?? 0)];
 		map.setPaintProperty('pins', 'circle-radius', ['case', selected, 10, 7]);
 		map.setPaintProperty('routes', 'line-width', ['case', selected, 5, 3]);
 		map.setPaintProperty('route-outlines', 'line-width', ['case', selected, 8, 6]);
+	});
+
+	function fit(shape: Shape) {
+		map!.fitBounds(boundsOf(positionsOf(drawable(shape))), {
+			padding: 60,
+			maxZoom: Math.max(map!.getZoom(), closest(shape))
+		});
+	}
+
+	$effect(() => {
+		if (map && draft.focus) fit(draft.focus);
 	});
 
 	let shownId: number | null | undefined;
@@ -226,14 +252,15 @@
 		if (!entry) return;
 		// Routes and areas zoom to fit. Pins stay wide enough to show where in the world they are.
 		// MapLibre skips the animation for people who prefer reduced motion.
-		map.fitBounds(bounds([entry])!, {
-			padding: 60,
-			maxZoom: Math.max(map.getZoom(), closest(entry))
-		});
+		fit(entry);
 	});
 </script>
 
 <div class="map" bind:this={container} role="region" aria-label="Map of entries"></div>
+{#if map && draft.active}
+	<!-- A new basemap clears the drawing layers, so start the tools again. -->
+	{#key styleLoads}<Drawing {map} {lime} {outline} />{/key}
+{/if}
 {#if failed}
 	<p>The map couldn't load. You can still open entries from the list.</p>
 {/if}

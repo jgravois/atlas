@@ -9,6 +9,10 @@
 
 <h1>{SITE_TITLE}</h1>
 
+{#if data.isOwner}
+	<p class="write"><a class="button" href="/entries/new">New entry</a></p>
+{/if}
+
 {#if data.entries.length}
 	<ol>
 		{#each data.entries as entry (entry.id)}
@@ -24,13 +28,17 @@
 
 <footer>
 	{#if data.isOwner}
-		<form method="POST" action="/logout"><button>Sign out</button></form>
+		<form method="POST" action="/logout"><button class="text-button">Sign out</button></form>
 	{:else}
 		<a href="/login">Sign in</a>
 	{/if}
 </footer>
 
 <style>
+	.write {
+		margin: 1.25rem 0 0;
+	}
+
 	ol {
 		margin: 1.5rem 0 0;
 		padding: 0;
@@ -57,16 +65,5 @@
 		margin-top: 2rem;
 		color: var(--muted);
 		font-size: 0.95rem;
-	}
-
-	button {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--accent);
-		font: inherit;
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-		cursor: pointer;
 	}
 </style>

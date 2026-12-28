@@ -9,7 +9,10 @@
 
 <svelte:head><title>{entry.title} · {SITE_TITLE}</title></svelte:head>
 
-<nav><a href="/">All entries</a></nav>
+<nav>
+	<a href="/">All entries</a>
+	{#if data.isOwner}<a href="/entries/{entry.id}/edit">Edit</a>{/if}
+</nav>
 
 <article>
 	<header>
@@ -22,6 +25,8 @@
 
 <style>
 	nav {
+		display: flex;
+		justify-content: space-between;
 		margin-bottom: 1.5rem;
 	}
 

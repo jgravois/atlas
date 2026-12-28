@@ -41,3 +41,53 @@ a {
 	outline: 2px solid var(--accent);
 	outline-offset: 3px;
 }
+
+input:not([type='radio']),
+textarea {
+	display: block;
+	width: 100%;
+	margin-top: 0.3rem;
+	padding: 0.55rem 0.7rem;
+	border: 1px solid var(--muted);
+	border-radius: 4px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+textarea {
+	resize: vertical;
+}
+
+input[type='radio'] {
+	accent-color: var(--accent);
+}
+
+::placeholder {
+	color: var(--muted);
+	opacity: 0.8;
+}
+
+.button {
+	display: inline-block;
+	padding: 0.55rem 1.1rem;
+	border: 0;
+	border-radius: 4px;
+	background: var(--accent);
+	color: var(--paper);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.text-button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--accent);
+	font: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+	cursor: pointer;
+}

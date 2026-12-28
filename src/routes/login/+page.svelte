@@ -25,7 +25,7 @@
 		aria-describedby={form?.message ? 'problem' : undefined}
 	/>
 	{#if form?.message}<p id="problem" role="alert">{form.message}</p>{/if}
-	<button>Sign in</button>
+	<button class="button">Sign in</button>
 </form>
 
 <style>
@@ -34,34 +34,11 @@
 		margin-bottom: 1.5rem;
 	}
 
-	label {
-		display: block;
-		margin-bottom: 0.3rem;
-	}
-
-	input[type='password'] {
-		width: 100%;
-		padding: 0.6rem 0.7rem;
-		border: 1px solid var(--muted);
-		border-radius: 4px;
-		background: transparent;
-		color: inherit;
-		font: inherit;
-	}
-
 	p {
 		margin: 0.6rem 0 0;
 	}
 
-	button {
+	.button {
 		margin-top: 1rem;
-		padding: 0.55rem 1.1rem;
-		border: 0;
-		border-radius: 4px;
-		background: var(--accent);
-		color: var(--paper);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
 	}
 </style>

@@ -19,13 +19,14 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 - `src/lib/server/entries.ts`: all entry reads. They take `isOwner`, and hidden entries are filtered here.
 - `src/hooks.server.ts`: sets `locals.isOwner`, which is true when the journal's owner is signed in.
 - `src/lib/server/schema.ts`: migrations. Append new ones, and never edit one that has shipped.
+- `src/lib/draft.svelte.ts`: the entry being written, shared by the form (`EntryForm.svelte`) and the drawing tools (`Drawing.svelte`).
 - `src/lib/Map.svelte`: the map. It lives in the root layout, so it stays put between pages.
 - Files that Node runs directly (`scripts/`, tests, and what they import) use relative imports with a `.ts` extension.
 
 ## Rules
 
 - Enforce hidden entries on the server. Never send one, or its route or links, to anyone but the owner.
-- Every write must check `locals.isOwner`.
+- Every write must call `requireOwner` first.
 - Don't store photos. Atlas only keeps links to them.
 - Viewing must work on phones. Authoring only needs to work well on desktop.
 - Each deployment is one person's journal. Don't model users in the database.

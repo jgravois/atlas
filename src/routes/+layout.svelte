@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
+	import { provideDraft } from '#lib/draft.svelte.ts';
 	import Map from '#lib/Map.svelte';
 	import '../app.css';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
+	provideDraft();
 	const selectedId = $derived(page.data.entry?.id ?? null);
 </script>
 
@@ -27,6 +29,7 @@
 	}
 
 	.map {
+		position: relative;
 		grid-area: map;
 		min-width: 0;
 	}
@@ -46,7 +49,6 @@
 		}
 
 		.map {
-			position: relative;
 			height: 45dvh;
 		}
 

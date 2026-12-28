@@ -25,3 +25,16 @@ export interface Entry extends EntrySummary {
 	html: string;
 	links: EntryLink[];
 }
+
+/** What the author fills in. */
+export interface EntryValues {
+	title: string;
+	body: string;
+	startsOn: string;
+	endsOn: string;
+	dateLabel: string | null;
+	geometry: EntryGeometry;
+	radius: number | null;
+	hidden: boolean;
+	links: EntryLink[];
+}
