@@ -39,6 +39,10 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 - Keep commits atomic: one logical change each, with the project still working.
 - Leave out AI attribution, including `Co-Authored-By` trailers and "Generated with" lines, in commits and pull requests.
 
+## Deployment
+
+Pushing to `dev` deploys to a public site on Fly.io, through `.github/workflows/deploy.yml`. Never push there without asking first.
+
 ## Docs
 
 - Update `docs/deploy.md` when settings or deployment steps change.

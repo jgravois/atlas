@@ -34,6 +34,31 @@ fly open
 
 Keep `--ha=false`. Without it, Fly may start a second machine with its own separate, empty database.
 
+## Deploy by pushing to GitHub
+
+Instead of running `fly deploy` yourself, you can have GitHub deploy your copy of this repo whenever you push to its `dev` branch. The workflow is in `.github/workflows/deploy.yml`, and it only deploys if the type check and tests pass.
+
+This replaces steps 1 to 3 above. You can run these commands from any folder:
+
+```sh
+fly auth login
+fly apps create my-journal
+fly secrets set --app my-journal OWNER_PASSWORD='...'
+fly tokens create deploy --app my-journal --expiry 8760h
+```
+
+The last one prints a token that can only manage this app, and lasts a year. Then, in your GitHub repo, open **Settings > Secrets and variables > Actions** and add:
+
+| Tab | Name | Value |
+|---|---|---|
+| Secrets | `FLY_API_TOKEN` | The whole token, including `FlyV1` at the start |
+| Variables | `FLY_APP` | `my-journal` |
+| Variables | `FLY_REGION` | The [region](https://docs.fly.io/reference/regions) nearest you, such as `sea` |
+
+Now push to `dev`, and follow along in the repo's **Actions** tab. The first deployment also creates the volume for your database.
+
+Choose the region carefully: the database stays where it was first created.
+
 ## Settings
 
 | Name | Needed | What it does |

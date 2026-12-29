@@ -1,0 +1,43 @@
+# Checks every push to dev, then deploys it to Fly.io. See docs/deploy.md for the setup.
+name: Deploy
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+# Lets a running deployment finish before the next one starts.
+concurrency:
+  group: deploy-dev
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  deploy:
+    needs: check
+    # Copies of this repo that haven't been set up skip this instead of failing.
+    if: vars.FLY_APP != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: superfly/flyctl-actions/setup-flyctl@1.6
+      # A second machine would have its own, empty database: hence --ha=false.
+      - run: flyctl deploy --remote-only --ha=false --app "$FLY_APP" --primary-region "$FLY_REGION"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          FLY_APP: ${{ vars.FLY_APP }}
+          FLY_REGION: ${{ vars.FLY_REGION }}
