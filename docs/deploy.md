@@ -8,14 +8,21 @@ Replace `my-journal` below with a name of your own. It becomes your address, `ht
 
 ## 1. Create the app
 
+Get the code, and set `primary_region` in `fly.toml` to the [region](https://docs.fly.io/reference/regions) nearest you. Choose carefully: your database stays where it is first created.
+
 ```sh
-git clone https://github.com/jgravois/atlas.git
-cd atlas
+git clone https://github.com/jgravois/cloud-atlas.git
+cd cloud-atlas
+```
+
+Then create the app:
+
+```sh
 fly auth login
 fly launch --copy-config --no-deploy --ha=false --name my-journal
 ```
 
-This adds your app's name and region to `fly.toml`.
+This adds your app's name to `fly.toml`.
 
 ## 2. Choose a password
 
@@ -36,28 +43,27 @@ Keep `--ha=false`. Without it, Fly may start a second machine with its own separ
 
 ## Deploy by pushing to GitHub
 
-Instead of running `fly deploy` yourself, you can have GitHub deploy your copy of this repo whenever you push to its `dev` branch. The workflow is in `.github/workflows/deploy.yml`, and it only deploys if the type check and tests pass.
+Instead of running `fly deploy` yourself, you can have GitHub deploy a trial site whenever you push to the `dev` branch of your copy of this repo. The workflow is in `.github/workflows/deploy.yml`, and it only deploys if the type check and tests pass.
 
-This replaces steps 1 to 3 above. You can run these commands from any folder:
+The trial site is a separate app with its own database. Its name is your site's name plus `-dev`, so for `my-journal` it is `my-journal-dev`.
+
+First, set `primary_region` in `fly.toml` as in step 1. Then run these from any folder:
 
 ```sh
 fly auth login
-fly apps create my-journal
-fly secrets set --app my-journal OWNER_PASSWORD='...'
-fly tokens create deploy --app my-journal --expiry 8760h
+fly apps create my-journal-dev
+fly secrets set --app my-journal-dev OWNER_PASSWORD='...'
+fly tokens create deploy --app my-journal-dev --expiry 8760h
 ```
 
-The last one prints a token that can only manage this app, and lasts a year. Then, in your GitHub repo, open **Settings > Secrets and variables > Actions** and add:
+The last one prints a token that can only manage the trial site, and lasts a year. In your GitHub repo, open **Settings > Secrets and variables > Actions** and add:
 
 | Tab | Name | Value |
 |---|---|---|
 | Secrets | `FLY_API_TOKEN` | The whole token, including `FlyV1` at the start |
-| Variables | `FLY_APP` | `my-journal` |
-| Variables | `FLY_REGION` | The [region](https://docs.fly.io/reference/regions) nearest you, such as `sea` |
+| Variables | `FLY_APP` | `my-journal`, without `-dev` |
 
-Now push to `dev`, and follow along in the repo's **Actions** tab. The first deployment also creates the volume for your database.
-
-Choose the region carefully: the database stays where it was first created.
+Now push to `dev`, and follow along in the repo's **Actions** tab. The first deployment also creates the volume for the trial site's database.
 
 ## Settings
 

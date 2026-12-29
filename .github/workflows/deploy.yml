@@ -36,8 +36,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: superfly/flyctl-actions/setup-flyctl@1.6
       # A second machine would have its own, empty database: hence --ha=false.
-      - run: flyctl deploy --remote-only --ha=false --app "$FLY_APP" --primary-region "$FLY_REGION"
+      - run: flyctl deploy --remote-only --ha=false --app "$FLY_APP"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-          FLY_APP: ${{ vars.FLY_APP }}
-          FLY_REGION: ${{ vars.FLY_REGION }}
+          # FLY_APP is the name of the real site. The trial site adds -dev to it.
+          FLY_APP: ${{ vars.FLY_APP }}-dev
