@@ -43,7 +43,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 - Render markdown
 - Deployed on Fly.io, and easy for someone else to deploy as their own: see [decision 0004](decisions/0004-stack-and-hosting.md)
 - Edit and delete entries
-- TCX and GPX import. The back catalog is about three dozen meaningful rides, mostly TCX files from Garmin
+- GeoJSON, TCX, and GPX import. The back catalog is about three dozen meaningful rides, mostly TCX files from Garmin
 - Keep only the route and its dates from imported files, and discard heart rate and other fitness data
 - Links to photos and albums, with inline images where possible
 - Public reading, with login required for authoring and for seeing your own hidden entries

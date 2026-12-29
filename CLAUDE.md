@@ -32,7 +32,7 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 - Viewing must work on phones. Authoring only needs to work well on desktop.
 - Each deployment is one person's journal. Don't model users in the database.
 - Anything that differs between deployments is a setting in `src/env.ts`, never a code change.
-- Never commit personal data, such as TCX or GPX files or the database.
+- Never commit personal data, such as GeoJSON, TCX, or GPX files or the database.
 
 ## Commits
 

@@ -14,7 +14,7 @@
 	interface Props {
 		entries: EntrySummary[];
 		selectedId: number | null;
-		/** Whether ride files can be dropped here. */
+		/** Whether files can be dropped here. */
 		canImport: boolean;
 	}
 	let { entries, selectedId, canImport }: Props = $props();
@@ -288,7 +288,7 @@
 ></div>
 {#if dropping}
 	<div class="drop">
-		<span>{draft.active ? 'Drop to use this route' : 'Drop to start a new entry'}</span>
+		<span>{draft.active ? 'Drop to use this place' : 'Drop to start a new entry'}</span>
 	</div>
 {/if}
 {#if map && draft.active}

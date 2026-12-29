@@ -1,6 +1,6 @@
 import { getContext, setContext } from 'svelte';
 import { goto } from '$app/navigation';
-import { ImportError, readRouteFile } from './import-route.ts';
+import { ImportError, readFile } from './import-file.ts';
 import type { Shape } from './shapes.ts';
 import type { EntryValues } from './types.ts';
 
@@ -40,14 +40,14 @@ export class Draft {
 		this.focus = shape;
 	}
 
-	/** Starts an entry from a ride file, or gives its route to the entry being written. */
+	/** Starts an entry from a file, or gives its place to the entry being written. */
 	async importFiles(files: Iterable<File>): Promise<void> {
 		this.importProblem = null;
 		try {
 			const [file, ...others] = files;
 			if (!file) return;
 			if (others.length) throw new ImportError('Import one file at a time.');
-			const values = await readRouteFile(file);
+			const values = await readFile(file);
 			if (this.active) {
 				this.place({ geometry: values.geometry!, radius: null });
 			} else {

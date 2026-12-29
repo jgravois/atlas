@@ -1,5 +1,5 @@
-import type { FeatureCollection, LineString, MultiLineString, Position } from 'geojson';
-import { distance } from './shapes.ts';
+import type { Feature, FeatureCollection, LineString, MultiLineString, Position } from 'geojson';
+import { distance, parseShape } from './shapes.ts';
 import type { EntryValues } from './types.ts';
 
 /** Problems worth showing to the person importing a file. */
@@ -51,8 +51,11 @@ function localDate(time: string, longitude: number): string | null {
 	return new Date(utc + hours * 3_600_000).toISOString().slice(0, 10);
 }
 
-/** Turns what a ride file holds into the start of an entry. */
-export function routeFrom(collection: FeatureCollection): Partial<EntryValues> {
+/** Turns recorded or drawn lines into the start of an entry. */
+export function routeFrom(
+	collection: FeatureCollection,
+	joinMeters = JOIN_METERS
+): Partial<EntryValues> {
 	const lines: Position[][] = [];
 	const times: string[] = [];
 	let title = '';
@@ -67,7 +70,7 @@ export function routeFrom(collection: FeatureCollection): Partial<EntryValues> {
 				.map(([lng, lat]) => [round(lng), round(lat)]);
 			if (!line.length) continue;
 			const previous = lines.at(-1);
-			if (previous && distance(previous.at(-1)!, line[0]) < JOIN_METERS) previous.push(...line);
+			if (previous && distance(previous.at(-1)!, line[0]) < joinMeters) previous.push(...line);
 			else lines.push(line);
 		}
 		title ||= typeof properties?.name === 'string' ? properties.name.trim() : '';
@@ -92,10 +95,74 @@ export function routeFrom(collection: FeatureCollection): Partial<EntryValues> {
 	};
 }
 
-/** Reads a TCX or GPX file. Nothing leaves the browser. */
-export async function readRouteFile(file: File): Promise<Partial<EntryValues>> {
-	const kind = /\.(tcx|gpx)$/i.exec(file.name)?.[1].toLowerCase();
-	if (!kind) throw new ImportError('Only TCX and GPX files can be imported.');
+type Json = Record<string, unknown>;
+const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/** Leaves out altitude, and more decimals than a map can show. */
+const trim = (value: unknown): unknown => {
+	if (!Array.isArray(value)) return value;
+	return typeof value[0] === 'number'
+		? value.slice(0, 2).map((number) => (typeof number === 'number' ? round(number) : number))
+		: value.map(trim);
+};
+
+/** Finds the places in any kind of GeoJSON, splitting up collections of them. */
+function placesIn(data: unknown, properties: unknown = null): Feature[] {
+	if (typeof data !== 'object' || data === null) return [];
+	const { type, ...rest } = data as Json;
+	switch (type) {
+		case 'FeatureCollection':
+			return listOf(rest.features).flatMap((feature) => placesIn(feature));
+		case 'Feature':
+			return placesIn(rest.geometry, rest.properties);
+		case 'GeometryCollection':
+			return listOf(rest.geometries).flatMap((geometry) => placesIn(geometry, properties));
+		case 'MultiPoint':
+		case 'MultiPolygon':
+			return listOf(rest.coordinates).flatMap((coordinates) =>
+				placesIn({ type: type.slice('Multi'.length), coordinates }, properties)
+			);
+	}
+	const shape = parseShape({ type, coordinates: trim(rest.coordinates) }, null);
+	if (!shape) {
+		throw new ImportError("That file isn't GeoJSON with longitudes and latitudes, so it can't be used.");
+	}
+	return [{ type: 'Feature', geometry: shape.geometry, properties: properties as Json | null }];
+}
+
+/** Turns a GeoJSON file's contents into the start of an entry. */
+export function placeFrom(data: unknown): Partial<EntryValues> {
+	const features = placesIn(data);
+	if (!features.length) throw new ImportError("That file doesn't have a place in it.");
+	// An entry can have several lines, but they are drawn as they are, without joining them.
+	if (features.every(({ geometry }) => geometry.type.endsWith('LineString'))) {
+		return routeFrom({ type: 'FeatureCollection', features }, 0);
+	}
+	if (features.length > 1) {
+		throw new ImportError(
+			`An entry can only have one pin or area, and that file has ${features.length} places.`
+		);
+	}
+	const [{ geometry, properties }] = features;
+	return {
+		...parseShape(geometry, null)!,
+		title: typeof properties?.name === 'string' ? properties.name.trim() : ''
+	};
+}
+
+function parseJson(text: string): unknown {
+	try {
+		return JSON.parse(text);
+	} catch {
+		throw new ImportError("That file is damaged and can't be read.");
+	}
+}
+
+/** Reads a GeoJSON, TCX, or GPX file. Nothing leaves the browser. */
+export async function readFile(file: File): Promise<Partial<EntryValues>> {
+	const kind = /\.(geojson|tcx|gpx)$/i.exec(file.name)?.[1].toLowerCase();
+	if (!kind) throw new ImportError('Only GeoJSON, TCX, and GPX files can be used.');
+	if (kind === 'geojson') return placeFrom(parseJson(await file.text()));
 
 	const [convert, text] = await Promise.all([import('@tmcw/togeojson'), file.text()]);
 	// Garmin's TCX files can start with spaces, which strict XML doesn't allow.

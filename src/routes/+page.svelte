@@ -15,11 +15,11 @@
 	<div class="write">
 		<a class="button" href="/entries/new">New entry</a>
 		<label>
-			Or drop a TCX or GPX file on the map, or
+			Or drop a GeoJSON, TCX, or GPX file on the map, or
 			<span class="text-button">choose one</span>
 			<input
 				type="file"
-				accept=".tcx,.gpx"
+				accept=".geojson,.tcx,.gpx"
 				onchange={({ currentTarget }) => {
 					draft.importFiles([...(currentTarget.files ?? [])]);
 					// Lets the same file be chosen again.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Feature, Position } from 'geojson';
-import { ImportError, routeFrom, simplify } from './import-route.ts';
+import { ImportError, placeFrom, routeFrom, simplify } from './import-file.ts';
 
 function route(coordinates: Position[], times: string[] = [], name?: string): Feature {
 	return {
@@ -56,4 +56,55 @@ test('missing times, timestamp names, and lost signals are handled', () => {
 test('files without a route are refused', () => {
 	assert.throws(() => read(), ImportError);
 	assert.throws(() => read(route([[1, 1]])), ImportError);
+});
+
+const point = { type: 'Point', coordinates: [-122.123456789, 42.9, 1800] };
+const ring = [[0, 0], [1, 0], [1, 1], [0, 0]];
+const line = (...coordinates: Position[]) => ({ type: 'LineString', coordinates });
+const feature = (geometry: unknown, properties: unknown = null) => ({
+	type: 'Feature',
+	geometry,
+	properties
+});
+const collection = (...features: unknown[]) => ({ type: 'FeatureCollection', features });
+
+test('a place can be a collection, a feature, or a bare geometry', () => {
+	const pin = { type: 'Point', coordinates: [-122.12346, 42.9] };
+	const named = feature(point, { name: ' Crater Lake ', color: 'red' });
+	assert.deepEqual(placeFrom(point), { geometry: pin, radius: null, title: '' });
+	for (const data of [named, collection(named), collection(feature(null), named)]) {
+		assert.deepEqual(placeFrom(data), { geometry: pin, radius: null, title: 'Crater Lake' });
+	}
+	assert.equal(placeFrom({ type: 'Polygon', coordinates: [ring] }).geometry?.type, 'Polygon');
+	assert.equal(placeFrom({ type: 'MultiPolygon', coordinates: [[ring]] }).geometry?.type, 'Polygon');
+});
+
+test('separate lines in GeoJSON are kept, and never joined up', () => {
+	const near = collection(
+		feature(line([1, 1], [1.01, 1]), { name: 'Walk' }),
+		feature(line([1.0101, 1], [1.02, 1]))
+	);
+	const { geometry, title } = placeFrom(near);
+	assert.deepEqual(geometry, {
+		type: 'MultiLineString',
+		coordinates: [[[1, 1], [1.01, 1]], [[1.0101, 1], [1.02, 1]]]
+	});
+	assert.equal(title, 'Walk');
+});
+
+test('GeoJSON without exactly one usable place is refused', () => {
+	for (const data of [
+		null,
+		[],
+		{ name: 'package.json' },
+		collection(),
+		collection(feature(point), feature(point)),
+		collection(feature(point), feature(line([0, 0], [1, 1]))),
+		{ type: 'Point' },
+		{ type: 'Point', coordinates: [500000, 4649776] },
+		{ type: 'Point', coordinates: ['1', '2'] },
+		{ type: 'Polygon', coordinates: [[[0, 0], [1, 1]]] }
+	]) {
+		assert.throws(() => placeFrom(data), ImportError, JSON.stringify(data));
+	}
 });
