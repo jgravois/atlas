@@ -16,7 +16,7 @@ The first pass used Sapper, Leaflet, and a separate Sequelize API on PostGIS. Sa
 - TypeScript throughout.
 - [OpenFreeMap](https://openfreemap.org/) for the basemap. It is free and needs no API key.
 - _Proposed:_ [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) for geocoding, called from our server. Its public service allows at most one request per second, forbids autocomplete, and requires caching, an identifying User-Agent or Referer, and attribution. Search therefore runs on submit, not on each keystroke.
-- _Proposed:_ a scheduled copy of the database to storage outside Fly.
+- Backups outside Fly are downloaded with `scripts/backup.sh`, run by hand.
 
 ## Alternatives
 

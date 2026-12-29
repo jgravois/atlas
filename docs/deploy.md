@@ -89,7 +89,25 @@ Database changes are applied when the new version starts.
 
 ## Backups
 
-Fly takes a snapshot of your database volume every day, and `fly.toml` keeps each one for 14 days. Fly [advises against relying on snapshots alone](https://docs.fly.io/volumes/overview). Atlas doesn't yet copy your journal anywhere else.
+Fly takes a snapshot of your database volume every day, and `fly.toml` keeps each one for 14 days. Fly [advises against relying on snapshots alone](https://docs.fly.io/volumes/overview), so download a copy now and then too:
+
+```sh
+scripts/backup.sh my-journal
+```
+
+This saves the whole journal, including hidden entries, as a dated file in `backups/`, which Git ignores. If your database isn't called `atlas.db`, add its name at the end. The photos you link to aren't included.
+
+### Restore a backup
+
+This replaces everything in the journal with the backup, so make a fresh backup first.
+
+```sh
+fly ssh sftp put backups/<file>.db /data/restore.db --app my-journal
+fly ssh console --app my-journal --command "sh -c 'rm -f /data/atlas.db-wal /data/atlas.db-shm && mv /data/restore.db /data/atlas.db'"
+fly apps restart my-journal
+```
+
+If Fly says there is no started machine, visit your site to wake it, then try again.
 
 ## Cost
 

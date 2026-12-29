@@ -10,6 +10,7 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 
 - `npm run dev`: start the dev server
 - `npm run seed`: add sample entries to an empty database
+- `scripts/backup.sh <fly-app-name>`: download a deployed database to `backups/`
 - `npm run check`: type-check
 - `npm test`: run the tests
 - `npm run build`: build for production

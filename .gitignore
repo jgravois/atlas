@@ -25,6 +25,7 @@ vite.config.ts.timestamp-*
 
 # Personal data
 /data
+/backups
 *.tcx
 *.gpx
 *.db

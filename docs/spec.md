@@ -72,4 +72,3 @@ Anyone can browse the map and read public entries without logging in. To add to 
 ## Open questions
 
 - **Location precision:** should a public entry be able to show an approximate place, for example near someone's home? Should routes have their start and end trimmed for the same reason?
-- **Backups:** where should the off-Fly copy of the database go?
