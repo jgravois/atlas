@@ -11,8 +11,8 @@ Replace `my-journal` below with a name of your own. It becomes your address, `ht
 Get the code, and set `primary_region` in `fly.toml` to the [region](https://docs.fly.io/reference/regions) nearest you. Choose carefully: your database stays where it is first created.
 
 ```sh
-git clone https://github.com/jgravois/cloud-atlas.git
-cd cloud-atlas
+git clone https://github.com/jgravois/atlas.git
+cd atlas
 ```
 
 Then create the app:
