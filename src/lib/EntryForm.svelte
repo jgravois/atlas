@@ -26,6 +26,15 @@
 	const draft = useDraft();
 	onDestroy(draft.begin(startShape, untrack(() => entryId)));
 
+	// Bound to the form, because Svelte would put plain values back whenever something else changes.
+	const fields = $state({
+		title: start.title ?? '',
+		startsOn: start.startsOn ?? '',
+		endsOn: start.endsOn && start.endsOn !== start.startsOn ? start.endsOn : '',
+		dateLabel: start.dateLabel ?? '',
+		body: start.body ?? '',
+		visibility: start.hidden ? 'hidden' : 'public'
+	});
 	let links = $state(
 		(start.links ?? []).map((link) => ({ ...link, imageUrl: link.imageUrl ?? '' }))
 	);
@@ -75,22 +84,17 @@
 
 	<div class="field">
 		<label for="title">Title <small>optional</small></label>
-		<input id="title" name="title" value={start.title ?? ''} />
+		<input id="title" name="title" bind:value={fields.title} />
 	</div>
 
 	<div class="dates">
 		<div class="field">
 			<label for="startsOn">Date</label>
-			<input id="startsOn" name="startsOn" type="date" value={start.startsOn ?? ''} required />
+			<input id="startsOn" name="startsOn" type="date" bind:value={fields.startsOn} required />
 		</div>
 		<div class="field">
 			<label for="endsOn">Until <small>optional</small></label>
-			<input
-				id="endsOn"
-				name="endsOn"
-				type="date"
-				value={start.endsOn && start.endsOn !== start.startsOn ? start.endsOn : ''}
-			/>
+			<input id="endsOn" name="endsOn" type="date" bind:value={fields.endsOn} />
 		</div>
 	</div>
 	<p class="help">Not sure of the day? Choose the earliest and latest it could have been.</p>
@@ -100,7 +104,7 @@
 		<input
 			id="dateLabel"
 			name="dateLabel"
-			value={start.dateLabel ?? ''}
+			bind:value={fields.dateLabel}
 			placeholder="Summer 1994"
 			aria-describedby="dateLabelHelp"
 		/>
@@ -109,7 +113,7 @@
 
 	<div class="field">
 		<label for="body">Story</label>
-		<textarea id="body" name="body" rows="12" value={start.body ?? ''} aria-describedby="bodyHelp"
+		<textarea id="body" name="body" rows="12" bind:value={fields.body} aria-describedby="bodyHelp"
 		></textarea>
 		<p class="help" id="bodyHelp">You can use Markdown, such as **bold** or [a link](https://…).</p>
 	</div>
@@ -151,10 +155,10 @@
 	<fieldset>
 		<legend>Who can see it</legend>
 		<label class="choice">
-			<input type="radio" name="visibility" value="public" checked={!start.hidden} /> Everyone
+			<input type="radio" name="visibility" value="public" bind:group={fields.visibility} /> Everyone
 		</label>
 		<label class="choice">
-			<input type="radio" name="visibility" value="hidden" checked={start.hidden} /> Only me
+			<input type="radio" name="visibility" value="hidden" bind:group={fields.visibility} /> Only me
 		</label>
 	</fieldset>
 
