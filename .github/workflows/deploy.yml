@@ -31,6 +31,8 @@ jobs:
     # Copies of this repo that haven't been set up skip this instead of failing.
     if: vars.FLY_APP != ''
     runs-on: ubuntu-latest
+    # Holds the FLY_API_TOKEN for this site.
+    environment: dev
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

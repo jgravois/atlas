@@ -56,12 +56,12 @@ fly secrets set --app my-journal-dev OWNER_PASSWORD='...'
 fly tokens create deploy --app my-journal-dev --expiry 8760h
 ```
 
-The last one prints a token that can only manage the trial site, and lasts a year. In your GitHub repo, open **Settings > Secrets and variables > Actions** and add:
+The last one prints a token that can only manage the trial site, and lasts a year.
 
-| Tab | Name | Value |
-|---|---|---|
-| Secrets | `FLY_API_TOKEN` | The whole token, including `FlyV1` at the start |
-| Variables | `FLY_APP` | `my-journal`, without `-dev` |
+In your GitHub repo's **Settings**:
+
+1. Under **Environments**, create one called `dev`. Give it a secret called `FLY_API_TOKEN` with the whole token, including `FlyV1` and the space after it.
+2. Under **Secrets and variables > Actions > Variables**, add a repository variable called `FLY_APP` with your site's name, such as `my-journal`, without `-dev`.
 
 Now push to `dev`, and follow along in the repo's **Actions** tab. The first deployment also creates the volume for the trial site's database.
 
