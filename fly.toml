@@ -1,7 +1,7 @@
 # See docs/deploy.md. The app's name isn't here, because each deployment has its own.
 
 # Where the site and its database live. The database can't move once it has been created.
-primary_region = "lax"
+primary_region = "sjc"
 
 [env]
   PORT = "3000"
