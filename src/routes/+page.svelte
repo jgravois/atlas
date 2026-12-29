@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { SITE_TITLE } from '$app/env/public';
-	import { useDraft } from '#lib/draft.svelte.ts';
+	import ChooseFile from '#lib/ChooseFile.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	const draft = useDraft();
 </script>
 
 <svelte:head><title>{SITE_TITLE}</title></svelte:head>
@@ -13,20 +12,8 @@
 
 {#if data.isOwner}
 	<div class="write">
-		<a class="button" href="/entries/new">New entry</a>
-		<label>
-			Or drop a GeoJSON, TCX, or GPX file on the map, or
-			<span class="text-button">choose one</span>
-			<input
-				type="file"
-				accept=".geojson,.tcx,.gpx"
-				onchange={({ currentTarget }) => {
-					draft.importFiles([...(currentTarget.files ?? [])]);
-					// Lets the same file be chosen again.
-					currentTarget.value = '';
-				}}
-			/>
-		</label>
+		<ChooseFile label="New entry" class="button" />
+		<p>Choose a GeoJSON, TCX, or GPX file, or drop one on the map.</p>
 	</div>
 {/if}
 
@@ -56,26 +43,10 @@
 		margin: 1.25rem 0 0;
 	}
 
-	.write label {
-		display: block;
-		margin-top: 0.75rem;
+	.write p {
+		margin: 0.75rem 0 0;
 		color: var(--muted);
 		font-size: 0.95rem;
-	}
-
-	/* Hidden from sight, but still reachable by keyboard. */
-	.write input {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: 0;
-		padding: 0;
-		opacity: 0;
-	}
-
-	.write label:focus-within span {
-		outline: 2px solid var(--accent);
-		outline-offset: 3px;
 	}
 
 	ol {

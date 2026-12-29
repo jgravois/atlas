@@ -20,7 +20,8 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 - `src/lib/server/entries.ts`: all entry reads. They take `isOwner`, and hidden entries are filtered here.
 - `src/hooks.server.ts`: sets `locals.isOwner`, which is true when the journal's owner is signed in.
 - `src/lib/server/schema.ts`: migrations. Append new ones, and never edit one that has shipped.
-- `src/lib/draft.svelte.ts`: the entry being written, shared by the form (`EntryForm.svelte`) and the drawing tools (`Drawing.svelte`).
+- `src/lib/draft.svelte.ts`: the entry being written, shared by the form (`EntryForm.svelte`) and the map.
+- `src/lib/import-file.ts`: turns GeoJSON, TCX, and GPX files into the start of an entry, in the browser.
 - `src/lib/Map.svelte`: the map. It lives in the root layout, so it stays put between pages.
 - Files that Node runs directly (`scripts/`, tests, and what they import) use relative imports with a `.ts` extension.
 

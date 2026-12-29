@@ -2,6 +2,7 @@
 	import { onDestroy, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { beforeNavigate } from '$app/navigation';
+	import ChooseFile from './ChooseFile.svelte';
 	import { useDraft } from './draft.svelte.ts';
 	import type { Shape } from './shapes.ts';
 	import type { EntryValues } from './types.ts';
@@ -28,7 +29,7 @@
 	let links = $state(
 		(start.links ?? []).map((link) => ({ ...link, imageUrl: link.imageUrl ?? '' }))
 	);
-	// An imported route isn't saved yet either.
+	// An imported place isn't saved yet either.
 	let edited = $state(untrack(() => entryId) === null && startShape !== null);
 	let saving = $state(false);
 	const unsaved = $derived(edited || draft.shape !== startShape);
@@ -43,7 +44,7 @@
 		meters < 1000 ? `${Math.round(meters)} m` : `${Number((meters / 1000).toPrecision(3))} km`;
 
 	const place = $derived.by(() => {
-		if (!draft.shape) return 'Not marked yet. Use the tools on the map.';
+		if (!draft.shape) return 'Drop a GeoJSON, TCX, or GPX file on the map.';
 		const { geometry, radius } = draft.shape;
 		if (radius) return `Somewhere within ${length(radius)} of a point`;
 		if (geometry.type === 'Point') return 'A pin';
@@ -69,6 +70,7 @@
 	<div class="field">
 		<span class="label">Place</span>
 		<p class="place">{place}</p>
+		<ChooseFile label={draft.shape ? 'Use another file' : 'Choose a file'} class="text-button" />
 	</div>
 
 	<div class="field">

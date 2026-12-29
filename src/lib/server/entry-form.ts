@@ -27,7 +27,7 @@ export function parseEntryForm(form: FormData): Result {
 
 	const radius = text('radius');
 	const shape = parseShape(parseJson(text('geometry')), radius ? Number(radius) : null);
-	if (!shape) return { problem: 'Mark where it happened on the map.' };
+	if (!shape) return { problem: 'Add a file that shows where it happened.' };
 
 	const startsOn = text('startsOn');
 	const endsOn = text('endsOn') || startsOn;

@@ -4,16 +4,12 @@ import { ImportError, readFile } from './import-file.ts';
 import type { Shape } from './shapes.ts';
 import type { EntryValues } from './types.ts';
 
-export type Tool = 'pin' | 'line' | 'area' | 'circle';
-
 /** The entry being written, shared by its form and the map. */
 export class Draft {
 	active = $state(false);
 	/** The saved entry being changed, which the map leaves out in favor of the draft. */
 	entryId = $state<number | null>(null);
 	shape = $state.raw<Shape | null>(null);
-	/** Set to make the map move to a shape. */
-	focus = $state.raw<Shape | null>(null);
 	/** Why the last file couldn't be imported. */
 	importProblem = $state<string | null>(null);
 	#imported: Partial<EntryValues> | undefined;
@@ -24,20 +20,13 @@ export class Draft {
 		const id = ++this.#current;
 		this.active = true;
 		this.entryId = entryId;
-		this.place(shape);
+		this.shape = shape;
 		return () => {
 			if (id !== this.#current) return;
 			this.active = false;
 			this.entryId = null;
 			this.shape = null;
-			this.focus = null;
 		};
-	}
-
-	/** Sets the shape and moves the map to it. */
-	place(shape: Shape | null): void {
-		this.shape = shape;
-		this.focus = shape;
 	}
 
 	/** Starts an entry from a file, or gives its place to the entry being written. */
@@ -49,7 +38,7 @@ export class Draft {
 			if (others.length) throw new ImportError('Import one file at a time.');
 			const values = await readFile(file);
 			if (this.active) {
-				this.place({ geometry: values.geometry!, radius: null });
+				this.shape = { geometry: values.geometry!, radius: null };
 			} else {
 				this.#imported = values;
 				await goto('/entries/new');

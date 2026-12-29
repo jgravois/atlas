@@ -30,8 +30,8 @@ test('a place and one date are enough', () => {
 });
 
 test('problems are explained', () => {
-	assert.match(parse({ geometry: '' }).problem!, /map/);
-	assert.match(parse({ geometry: '{' }).problem!, /map/);
+	assert.match(parse({ geometry: '' }).problem!, /Add a file/);
+	assert.match(parse({ geometry: '{' }).problem!, /Add a file/);
 	assert.match(parse({ startsOn: '' }).problem!, /date/);
 	assert.match(parse({ startsOn: '2021-02-30' }).problem!, /date/);
 	assert.match(parse({ endsOn: '2019-12-31' }).problem!, /before/);

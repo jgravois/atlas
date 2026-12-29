@@ -16,7 +16,7 @@ An entry has:
 
 - a title, if you want one. Without it, the entry goes by its date label, such as "Summer 1994", and otherwise by its dates
 - a date, which can be approximate, such as "summer 1994" _(approximate dates in v1: proposed)_
-- a place on the map: a pin, line, polygon, or circle, or a route from a TCX or GPX file. A circle can mean "somewhere around here"
+- a place on the map: a pin, route, or area from a GeoJSON, TCX, or GPX file. An area can mean "somewhere around here"
 - longform markdown text
 - zero or more photo or album links
 - a visibility: public (the default) or hidden
@@ -26,7 +26,7 @@ An entry has:
 Anyone can browse the map and read public entries without logging in. To add to it, the author does this:
 
 1. Log in and see all of your entries on the map, including hidden ones.
-2. Add an entry by dropping a TCX or GPX file onto the map, or by drawing a place on it.
+2. Add an entry by dropping a GeoJSON, TCX, or GPX file onto the map, or choosing one.
 3. If the file has timestamps, the date is prefilled. Correct it or enter it by hand.
 4. Write something, add photo links, hide the entry if it shouldn't be public, then save.
 5. Return later to browse the map, and read or edit entries.
@@ -38,8 +38,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 - Evergreen browsers only
 - Viewing entries works well on any screen size; authoring is designed for desktop
 - Light or dark to match the device, with no setting to change it
-- Draw pins, lines, polygons, and circles: see [decision 0008](decisions/0008-places-as-shapes.md)
-- Search for a place by name
+- Places come from files, not drawing tools: see [decision 0009](decisions/0009-places-from-files.md)
 - Render markdown
 - Deployed on Fly.io, and easy for someone else to deploy as their own: see [decision 0004](decisions/0004-stack-and-hosting.md)
 - Edit and delete entries
@@ -54,6 +53,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 
 - Passkeys, with the password to set up the first one and as a way back in
 - Date and place from a photo's EXIF data
+- Search for a place by name _(proposed: moved here from v1, since it was mostly for finding where to draw)_
 - Import several ride files at once
 - Date picker or slider to filter the map
 - Next and previous entry, chronologically
@@ -67,8 +67,9 @@ Anyone can browse the map and read public entries without logging in. To add to 
 - Offline support
 - Storing photos: see [decision 0003](decisions/0003-link-to-photos.md)
 - Productizing: no billing, marketing, or growth features
+- Drawing or editing shapes on the map
 - Accounts, signup, or several authors in one deployment
 
 ## Open questions
 
-- **Location precision:** should a public entry be able to show an approximate place, for example near someone's home? Should routes have their start and end trimmed for the same reason?
+- **Location precision:** should a public entry be able to show an approximate place, for example near someone's home?

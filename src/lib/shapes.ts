@@ -41,16 +41,6 @@ export function circleToPolygon([lng, lat]: Position, radius: number, sides = 64
 	return { type: 'Polygon', coordinates: [[...ring, ring[0]]] };
 }
 
-/** Finds the circle that a drawn, many-sided polygon stands for. */
-export function polygonToCircle(polygon: Polygon): Shape {
-	const [west, south, east, north] = boundsOf(polygon.coordinates[0]);
-	const middle = (west + east) / 2;
-	// The top and bottom are equally far from the center, unlike in degrees across the map.
-	const center = [round(middle), round((south + north) / 2)];
-	const radius = distance([middle, south], [middle, north]) / 2;
-	return { geometry: { type: 'Point', coordinates: center }, radius: Math.round(radius) };
-}
-
 export function positionsOf(geometry: EntryGeometry): Position[] {
 	switch (geometry.type) {
 		case 'Point':
@@ -85,13 +75,6 @@ export function pinPosition(geometry: EntryGeometry): Position {
 	if (geometry.type !== 'Polygon') return positionsOf(geometry)[0];
 	const [west, south, east, north] = boundsOf(geometry.coordinates[0]);
 	return [(west + east) / 2, (south + north) / 2];
-}
-
-/** Whether a shape was likely drawn by hand. Recorded routes stay as they were recorded. */
-export function isReshapable({ geometry }: Shape): boolean {
-	if (geometry.type === 'MultiLineString') return false;
-	if (geometry.type === 'Polygon' && geometry.coordinates.length > 1) return false;
-	return positionsOf(geometry).length <= 40;
 }
 
 const isPosition = (value: unknown): value is Position =>

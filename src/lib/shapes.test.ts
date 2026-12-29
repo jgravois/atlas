@@ -6,8 +6,7 @@ import {
 	distance,
 	drawable,
 	parseShape,
-	pinPosition,
-	polygonToCircle
+	pinPosition
 } from './shapes.ts';
 
 test('every point on a circle is the radius away from its center', () => {
@@ -15,15 +14,6 @@ test('every point on a circle is the radius away from its center', () => {
 		const [ring] = circleToPolygon(center, 5000).coordinates;
 		for (const point of ring) assert.ok(Math.abs(distance(center, point) - 5000) < 1);
 		assert.deepEqual(ring[0], ring.at(-1));
-	}
-});
-
-test('a circle survives being drawn and read back', () => {
-	for (const [center, radius] of [[[-122.1, 42.9], 250], [[139.7, 35.7], 40_000]] as const) {
-		const circle = polygonToCircle(circleToPolygon([...center], radius));
-		assert.ok(circle.geometry.type === 'Point' && circle.radius);
-		assert.ok(Math.abs(circle.radius - radius) / radius < 0.005);
-		assert.ok(distance(circle.geometry.coordinates, [...center]) / radius < 0.01);
 	}
 });
 

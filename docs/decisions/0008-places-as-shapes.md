@@ -1,6 +1,6 @@
 # 0008: Places are shapes, and a circle is a point with a radius
 
-- Status: accepted
+- Status: accepted, except that [0009](0009-places-from-files.md) removes the drawing tools
 - Date: 2026-12-28
 
 ## Context

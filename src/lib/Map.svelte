@@ -5,10 +5,9 @@
 	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
-	import Drawing from './Drawing.svelte';
 	import { useDraft } from './draft.svelte.ts';
 	import { repairBasemap } from './basemap.ts';
-	import { boundsOf, drawable, isReshapable, pinPosition, positionsOf, type Bounds, type Shape } from './shapes.ts';
+	import { boundsOf, drawable, pinPosition, positionsOf, type Bounds, type Shape } from './shapes.ts';
 	import type { EntryGeometry, EntrySummary } from './types.ts';
 
 	interface Props {
@@ -25,8 +24,7 @@
 	const shown = $derived.by((): EntrySummary[] => {
 		if (!draft.active) return entries;
 		const others = entries.filter((entry) => entry.id !== draft.entryId);
-		// Terra Draw shows shapes that can be dragged, and long routes are left to us.
-		if (!draft.shape || isReshapable(draft.shape)) return others;
+		if (!draft.shape) return others;
 		return [...others, { ...draft.shape, id: DRAFT_ID, title: '', dateText: null, hidden: false }];
 	});
 
@@ -256,7 +254,7 @@
 	}
 
 	$effect(() => {
-		if (map && draft.focus) fit(draft.focus);
+		if (map && draft.shape) fit(draft.shape);
 	});
 
 	let shownId: number | null | undefined;
@@ -290,10 +288,6 @@
 	<div class="drop">
 		<span>{draft.active ? 'Drop to use this place' : 'Drop to start a new entry'}</span>
 	</div>
-{/if}
-{#if map && draft.active}
-	<!-- A new basemap clears the drawing layers, so start the tools again. -->
-	{#key styleLoads}<Drawing {map} {lime} {outline} />{/key}
 {/if}
 {#if failed}
 	<p>The map couldn't load. You can still open entries from the list.</p>
