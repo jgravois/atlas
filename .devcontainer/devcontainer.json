@@ -1,6 +1,8 @@
 {
   "image": "node:26",
   "forwardPorts": [],
+  // The project folder is shared from the host, and Git sometimes sees the wrong owner for it.
+  "postAttachCommand": ["git", "config", "--system", "--replace-all", "safe.directory", "${containerWorkspaceFolder}", "^${containerWorkspaceFolder}$"],
   "customizations": {
     "vscode": {
       "extensions": [
