@@ -30,3 +30,11 @@ export function repairBasemap(style: StyleSpecification): StyleSpecification {
 	});
 	return { ...style, layers };
 }
+
+/** Leaves out states and provinces when zoomed out, where the dark style crowds the map with them. */
+export function quietBasemap(style: StyleSpecification): StyleSpecification {
+	const layers = style.layers.map((layer) =>
+		layer.id === 'place_state' ? { ...layer, minzoom: 4 } : layer
+	);
+	return { ...style, layers };
+}

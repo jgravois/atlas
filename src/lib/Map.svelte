@@ -6,7 +6,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { useDraft } from './draft.svelte.ts';
-	import { repairBasemap } from './basemap.ts';
+	import { quietBasemap, repairBasemap } from './basemap.ts';
 	import { boundsOf, drawable, pinPosition, positionsOf, type Shape } from './shapes.ts';
 	import type { EntryGeometry, EntrySummary } from './types.ts';
 
@@ -137,7 +137,7 @@
 				container,
 				style: styleUrl,
 				// Also applies when the theme changes the style later.
-				transformStyle: (_, next) => ({ ...repairBasemap(next), projection: { type: 'globe' } }),
+				transformStyle: (_, next) => ({ ...quietBasemap(repairBasemap(next)), projection: { type: 'globe' } }),
 				...openingView()
 			});
 			created.addControl(new maplibre.NavigationControl({ showCompass: false }));

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
-import { repairBasemap } from './basemap.ts';
+import { quietBasemap, repairBasemap } from './basemap.ts';
 
 function repair(layer: object) {
 	const style: StyleSpecification = {
@@ -35,4 +35,14 @@ test('road number filters allow for roads without one, and repairing twice is ha
 		6
 	]);
 	assert.deepEqual(repair(once), once);
+});
+
+test('only state names wait for a closer zoom', () => {
+	const layers = [
+		{ id: 'place_state', type: 'symbol', source: 's', maxzoom: 12 },
+		{ id: 'place_city', type: 'symbol', source: 's' }
+	] as LayerSpecification[];
+	const [state, city] = quietBasemap({ version: 8, sources: {}, layers }).layers;
+	assert.deepEqual(state, { ...layers[0], minzoom: 4 });
+	assert.deepEqual(city, layers[1]);
 });
