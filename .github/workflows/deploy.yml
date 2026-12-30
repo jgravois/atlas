@@ -1,16 +1,16 @@
-# Checks every push to dev, then deploys it to Fly.io. See docs/deploy.md for the setup.
+# Checks every push to main or dev, then deploys it to Fly.io: main to the real site, dev to the trial site. See docs/deploy.md for the setup.
 name: Deploy
 
 on:
   push:
-    branches: [dev]
+    branches: [main, dev]
 
 permissions:
   contents: read
 
 # Lets a running deployment finish before the next one starts.
 concurrency:
-  group: deploy-dev
+  group: deploy-${{ github.ref_name }}
 
 jobs:
   check:
@@ -32,7 +32,7 @@ jobs:
     if: vars.FLY_APP != ''
     runs-on: ubuntu-latest
     # Holds the FLY_API_TOKEN for this site.
-    environment: dev
+    environment: ${{ github.ref_name == 'main' && 'production' || 'dev' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -42,4 +42,4 @@ jobs:
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           # FLY_APP is the name of the real site. The trial site adds -dev to it.
-          FLY_APP: ${{ vars.FLY_APP }}-dev
+          FLY_APP: ${{ vars.FLY_APP }}${{ github.ref_name == 'dev' && '-dev' || '' }}

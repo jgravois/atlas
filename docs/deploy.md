@@ -43,27 +43,35 @@ Keep `--ha=false`. Without it, Fly may start a second machine with its own separ
 
 ## Deploy by pushing to GitHub
 
-Instead of running `fly deploy` yourself, you can have GitHub deploy a trial site whenever you push to the `dev` branch of your copy of this repo. The workflow is in `.github/workflows/deploy.yml`, and it only deploys if the type check and tests pass.
+Instead of running `fly deploy` yourself, you can have GitHub deploy your copy of this repo when you push to it. The workflow is in `.github/workflows/deploy.yml`, and it only deploys if the type check and tests pass.
 
-The trial site is a separate app with its own database. Its name is your site's name plus `-dev`, so for `my-journal` it is `my-journal-dev`.
+| Branch | Site | GitHub environment |
+|---|---|---|
+| `main` | `my-journal`, your real journal | `production` |
+| `dev` | `my-journal-dev`, for trying changes out | `dev` |
 
-First, set `primary_region` in `fly.toml` as in step 1. Then run these from any folder:
+Each site is a separate app with its own database, password, and token. If you only want one, set up `main` and don't push a `dev` branch.
 
-```sh
-fly auth login
-fly apps create my-journal-dev
-fly secrets set --app my-journal-dev OWNER_PASSWORD='...'
-fly tokens create deploy --app my-journal-dev --expiry 8760h
-```
+First, set `primary_region` in `fly.toml` as in step 1. In your GitHub repo's **Settings > Secrets and variables > Actions > Variables**, add a repository variable called `FLY_APP` with your real site's name, such as `my-journal`.
 
-The last one prints a token that can only manage the trial site, and lasts a year.
+Then do this for each site. The names here are for the real one:
 
-In your GitHub repo's **Settings**:
+1. Create the app, set its password, and make a token. You can run these from any folder:
 
-1. Under **Environments**, create one called `dev`. Give it a secret called `FLY_API_TOKEN` with the whole token, including `FlyV1` and the space after it.
-2. Under **Secrets and variables > Actions > Variables**, add a repository variable called `FLY_APP` with your site's name, such as `my-journal`, without `-dev`.
+   ```sh
+   fly auth login
+   fly apps create my-journal
+   fly secrets set --app my-journal OWNER_PASSWORD='...'
+   fly tokens create deploy --app my-journal --expiry 8760h
+   ```
 
-Now push to `dev`, and follow along in the repo's **Actions** tab. The first deployment also creates the volume for the trial site's database.
+   The last one prints a token that can only manage this app, and lasts a year.
+
+2. In your GitHub repo's **Settings > Environments**, create the environment from the table. Give it a secret called `FLY_API_TOKEN` with the whole token, including `FlyV1` and the space after it.
+
+3. To approve each deployment yourself, turn on **Required reviewers** in that environment and add yourself. This is optional.
+
+Now push to the branch, and follow along in the repo's **Actions** tab. The first deployment also creates the volume for that site's database.
 
 ## Settings
 

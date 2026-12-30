@@ -43,7 +43,7 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 
 ## Deployment
 
-Pushing to `dev` deploys to a public site on Fly.io, through `.github/workflows/deploy.yml`. Never push there without asking first.
+Pushing to `main` deploys the real journal to Fly.io, and pushing to `dev` deploys a trial site, through `.github/workflows/deploy.yml`. Both are public. Never push to either without asking first.
 
 ## Docs
 
