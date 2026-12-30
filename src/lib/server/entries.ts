@@ -13,12 +13,18 @@ interface Row {
 	geometry: string;
 	radius: number | null;
 	hidden: number;
+	/** A JSON array. */
+	tags: string;
 }
 
-// Every read goes through this, so hidden entries only ever reach the owner.
-const visibleEntries = `
-	SELECT * FROM entry WHERE (hidden = 0 OR :isOwner)
+const allEntries = `
+	SELECT *, (
+		SELECT json_group_array(name ORDER BY name) FROM entry_tag WHERE entry_id = entry.id
+	) AS tags
+	FROM entry
 `;
+// Every public read goes through this, so hidden entries only ever reach the owner.
+const visibleEntries = `${allEntries} WHERE (hidden = 0 OR :isOwner)`;
 
 function summarize(row: Row): EntrySummary {
 	return {
@@ -30,6 +36,7 @@ function summarize(row: Row): EntrySummary {
 			endsOn: row.ends_on
 		}),
 		hidden: row.hidden === 1,
+		tags: JSON.parse(row.tags),
 		geometry: JSON.parse(row.geometry),
 		radius: row.radius
 	};
@@ -67,7 +74,7 @@ export function getEntry(db: DatabaseSync, isOwner: boolean, id: number): Entry 
 
 /** For the owner only: an entry as they wrote it, ready to edit. */
 export function getEntryValues(db: DatabaseSync, id: number): EntryValues | null {
-	const row = db.prepare('SELECT * FROM entry WHERE id = ?').get(id) as unknown as Row | undefined;
+	const row = db.prepare(`${allEntries} WHERE id = ?`).get(id) as unknown as Row | undefined;
 	if (!row) return null;
 	return {
 		title: row.title,
@@ -78,6 +85,7 @@ export function getEntryValues(db: DatabaseSync, id: number): EntryValues | null
 		geometry: JSON.parse(row.geometry),
 		radius: row.radius,
 		hidden: row.hidden === 1,
+		tags: JSON.parse(row.tags),
 		links: listLinks(db, id)
 	};
 }
@@ -115,11 +123,14 @@ export function saveEntry(db: DatabaseSync, values: EntryValues, id: number | nu
 				.run({ ...columns, id });
 			if (result.changes === 0) throw new Error(`There is no entry ${id}`);
 			db.prepare('DELETE FROM entry_link WHERE entry_id = ?').run(id);
+			db.prepare('DELETE FROM entry_tag WHERE entry_id = ?').run(id);
 		}
 		const insertLink = db.prepare(
 			'INSERT INTO entry_link (entry_id, position, url, image_url, caption) VALUES (?, ?, ?, ?, ?)'
 		);
 		values.links.forEach((link, i) => insertLink.run(id, i, link.url, link.imageUrl, link.caption));
+		const insertTag = db.prepare('INSERT INTO entry_tag (entry_id, name) VALUES (?, ?)');
+		for (const tag of values.tags) insertTag.run(id, tag);
 		db.exec('COMMIT');
 		return id;
 	} catch (error) {

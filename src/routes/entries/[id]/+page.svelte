@@ -21,6 +21,11 @@
 	</header>
 	<div class="body">{@html entry.html}</div>
 	<EntryLinks links={entry.links} />
+	{#if entry.tags.length}
+		<ul aria-label="Tags">
+			{#each entry.tags as tag (tag)}<li>{tag}</li>{/each}
+		</ul>
+	{/if}
 </article>
 
 <style>
@@ -50,5 +55,22 @@
 	.body :global(blockquote) {
 		margin-inline: 1.5rem;
 		font-style: italic;
+	}
+
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.95rem;
+	}
+
+	li {
+		padding: 0.1rem 0.7rem;
+		border: 1px solid var(--rule);
+		border-radius: 1rem;
+		overflow-wrap: anywhere;
 	}
 </style>

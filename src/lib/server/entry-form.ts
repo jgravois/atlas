@@ -1,4 +1,5 @@
 import { parseShape } from '../shapes.ts';
+import { parseTags } from '../tags.ts';
 import type { EntryLink, EntryValues } from '../types.ts';
 
 type Result = { values: EntryValues; problem?: undefined } | { values?: undefined; problem: string };
@@ -58,6 +59,7 @@ export function parseEntryForm(form: FormData): Result {
 			dateLabel: text('dateLabel') || null,
 			// Anything unexpected is hidden, which is the mistake that can be undone.
 			hidden: form.get('visibility') !== 'public',
+			tags: parseTags(text('tags')),
 			links
 		}
 	};

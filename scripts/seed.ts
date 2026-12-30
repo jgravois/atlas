@@ -24,6 +24,7 @@ function loop(lng: number, lat: number, size: number): number[][] {
 const entries = [
 	{
 		title: 'A lap of the crater',
+		tags: ['oregon', 'by bike'],
 		startsOn: '2018-08-11',
 		body: `Started before seven to beat the traffic. The road never stays level for long, and every gap in the trees puts the lake back in front of you, *bluer than it was the last time*.
 
@@ -45,6 +46,7 @@ Things to remember:
 	},
 	{
 		title: 'The apartment with the blue door',
+		tags: ['city life'],
 		startsOn: '1994-06-01',
 		endsOn: '1994-08-31',
 		dateLabel: 'Summer 1994',
@@ -55,6 +57,7 @@ Someone downstairs practiced the same song on the accordion all summer and never
 	},
 	{
 		title: 'Watching ships climb',
+		tags: ['by boat'],
 		startsOn: '2020-03-02',
 		endsOn: '2020-03-09',
 		body: `A ship the size of a neighborhood went up like it was in a bathtub. We stayed for four of them.`,
@@ -63,6 +66,7 @@ Someone downstairs practiced the same song on the accordion all summer and never
 	},
 	{
 		title: 'Rain at the temple',
+		tags: ['japan', 'city life'],
 		startsOn: '2011-11-01',
 		endsOn: '2011-11-30',
 		dateLabel: 'November 2011',
@@ -96,6 +100,7 @@ Someone downstairs practiced the same song on the accordion all summer and never
 	},
 	{
 		title: 'A hidden entry',
+		tags: ['secret'],
 		startsOn: '2015-05-05',
 		body: `If you can read this without logging in, something is broken.`,
 		geometry: { type: 'Point', coordinates: [2.3522, 48.8566] },
@@ -110,6 +115,7 @@ const insertEntry = db.prepare(
 const insertLink = db.prepare(
 	'INSERT INTO entry_link (entry_id, position, url, image_url, caption) VALUES (?, ?, ?, ?, ?)'
 );
+const insertTag = db.prepare('INSERT INTO entry_tag (entry_id, name) VALUES (?, ?)');
 
 for (const entry of entries) {
 	const { lastInsertRowid } = insertEntry.run(
@@ -125,6 +131,7 @@ for (const entry of entries) {
 	entry.links?.forEach((link, i) =>
 		insertLink.run(lastInsertRowid, i, link.url, link.imageUrl ?? null, link.caption)
 	);
+	entry.tags?.forEach((tag) => insertTag.run(lastInsertRowid, tag));
 }
 
 console.log(`Added ${entries.length} sample entries to ${path}.`);

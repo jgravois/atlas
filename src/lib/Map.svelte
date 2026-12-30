@@ -27,7 +27,7 @@
 		if (!draft.active) return entries;
 		const others = entries.filter((entry) => entry.id !== draft.entryId);
 		if (!draft.shape) return others;
-		return [...others, { ...draft.shape, id: DRAFT_ID, title: '', dateText: null, hidden: false }];
+		return [...others, { ...draft.shape, id: DRAFT_ID, title: '', dateText: null, hidden: false, tags: [] }];
 	});
 
 	const darkMode = new MediaQuery('prefers-color-scheme: dark');

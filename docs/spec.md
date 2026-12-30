@@ -19,6 +19,7 @@ An entry has:
 - a place on the map: a pin, route, or area from a GeoJSON, TCX, or GPX file. An area can mean "somewhere around here"
 - longform markdown text
 - zero or more photo or album links
+- zero or more tags, which ignore capital letters
 - a visibility: public (the default) or hidden
 
 ## Walkthrough _(proposed)_

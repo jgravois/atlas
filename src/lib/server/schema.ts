@@ -135,6 +135,14 @@ const migrations = [
 	DROP TABLE entry;
 	ALTER TABLE new_entry RENAME TO entry;
 	CREATE INDEX entry_by_date ON entry (starts_on);
+	`,
+	`
+	CREATE TABLE entry_tag (
+		entry_id INTEGER NOT NULL REFERENCES entry (id) ON DELETE CASCADE,
+		-- Tidied up by tags.ts, so that the same tag is always spelled the same way.
+		name TEXT NOT NULL CHECK (name <> ''),
+		PRIMARY KEY (entry_id, name)
+	) STRICT, WITHOUT ROWID;
 	`
 ];
 

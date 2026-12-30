@@ -42,6 +42,18 @@ test('hidden entries reach only the owner', () => {
 	assert.equal(getEntry(db, true, hidden)?.hidden, true);
 });
 
+test('tags come with an entry, and those on hidden entries reach only the owner', () => {
+	const tag = (id: number, name: string) =>
+		db.prepare('INSERT INTO entry_tag (entry_id, name) VALUES (?, ?)').run(id, name);
+	const shown = addEntry();
+	tag(shown, 'train');
+	tag(shown, 'japan');
+	tag(addEntry({ hidden: 1 }), 'secret');
+	assert.deepEqual(listEntries(db, false).map((e) => e.tags), [['japan', 'train']]);
+	assert.deepEqual(listEntries(db, true).map((e) => e.tags), [['secret'], ['japan', 'train']]);
+	assert.deepEqual(getEntry(db, false, addEntry())?.tags, []);
+});
+
 test('entries are listed newest first', () => {
 	const old = addEntry({ starts_on: '1994-06-01', ends_on: '1994-08-31' });
 	const recent = addEntry({ starts_on: '2021-01-01', ends_on: '2021-01-01' });

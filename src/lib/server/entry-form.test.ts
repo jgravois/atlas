@@ -25,6 +25,7 @@ test('a place and one date are enough', () => {
 		endsOn: '2020-01-01',
 		dateLabel: null,
 		hidden: false,
+		tags: [],
 		links: []
 	});
 });
@@ -49,6 +50,7 @@ test('entries can be added, changed, and deleted', () => {
 	const db = openDb(':memory:');
 	const first = parse({
 		title: 'Before',
+		tags: 'Japan, by train',
 		radius: '500',
 		linkUrl: ['https://example.com/a', '', 'https://example.com/b'],
 		linkImageUrl: ['', '', 'https://example.com/b.jpg'],
@@ -57,8 +59,9 @@ test('entries can be added, changed, and deleted', () => {
 	const id = saveEntry(db, first);
 	assert.deepEqual(getEntryValues(db, id), first);
 	assert.equal(first.links.length, 2);
+	assert.deepEqual(first.tags, ['by train', 'japan']);
 
-	const second = parse({ title: 'After', visibility: 'hidden' }).values!;
+	const second = parse({ title: 'After', tags: 'japan', visibility: 'hidden' }).values!;
 	assert.equal(saveEntry(db, second, id), id);
 	assert.deepEqual(getEntryValues(db, id), second);
 	assert.equal(getEntry(db, false, id), null);
@@ -66,4 +69,5 @@ test('entries can be added, changed, and deleted', () => {
 	assert.throws(() => saveEntry(db, second, 999));
 	deleteEntry(db, id);
 	assert.equal(getEntryValues(db, id), null);
+	assert.equal(db.prepare('SELECT 1 FROM entry_tag').get(), undefined);
 });

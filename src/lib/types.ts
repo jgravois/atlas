@@ -9,6 +9,7 @@ export interface EntrySummary {
 	/** How the date reads to a person, such as "Summer 1994". Null if it is already the title. */
 	dateText: string | null;
 	hidden: boolean;
+	tags: string[];
 	geometry: EntryGeometry;
 	/** In meters. Makes a point into a circle. */
 	radius: number | null;
@@ -36,5 +37,6 @@ export interface EntryValues {
 	geometry: EntryGeometry;
 	radius: number | null;
 	hidden: boolean;
+	tags: string[];
 	links: EntryLink[];
 }

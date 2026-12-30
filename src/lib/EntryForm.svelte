@@ -33,6 +33,7 @@
 		endsOn: start.endsOn && start.endsOn !== start.startsOn ? start.endsOn : '',
 		dateLabel: start.dateLabel ?? '',
 		body: start.body ?? '',
+		tags: (start.tags ?? []).join(', '),
 		visibility: start.hidden ? 'hidden' : 'public'
 	});
 	let links = $state(
@@ -116,6 +117,19 @@
 		<textarea id="body" name="body" rows="12" bind:value={fields.body} aria-describedby="bodyHelp"
 		></textarea>
 		<p class="help" id="bodyHelp">You can use Markdown, such as **bold** or [a link](https://…).</p>
+	</div>
+
+	<div class="field">
+		<label for="tags">Tags <small>optional</small></label>
+		<input
+			id="tags"
+			name="tags"
+			bind:value={fields.tags}
+			placeholder="japan, by train"
+			autocapitalize="none"
+			aria-describedby="tagsHelp"
+		/>
+		<p class="help" id="tagsHelp">Separate them with commas.</p>
 	</div>
 
 	<fieldset>
