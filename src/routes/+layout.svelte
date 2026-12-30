@@ -3,12 +3,15 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { provideDraft } from '#lib/draft.svelte.ts';
 	import Map from '#lib/Map.svelte';
+	import { tagFrom, withTag } from '#lib/tags.ts';
 	import '../app.css';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 	const draft = provideDraft();
 	const selectedId = $derived(page.data.entry?.id ?? null);
+	const isHome = $derived(page.route.id === '/');
+	const entries = $derived(withTag(data.entries, isHome ? tagFrom(page.url) : null));
 </script>
 
 <svelte:head>
@@ -16,7 +19,7 @@
 </svelte:head>
 
 <div class="shell">
-	<div class="map"><Map entries={data.entries} {selectedId} isHome={page.route.id === '/'} canImport={data.isOwner} /></div>
+	<div class="map"><Map {entries} {selectedId} {isHome} canImport={data.isOwner} /></div>
 	{#key page.url.pathname}
 		<main>
 			{#if draft.importProblem}

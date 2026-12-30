@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { SITE_TITLE } from '$app/env/public';
+	import { page } from '$app/state';
 	import ChooseFile from '#lib/ChooseFile.svelte';
+	import { tagFrom, withTag } from '#lib/tags.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const tag = $derived(tagFrom(page.url));
+	const entries = $derived(withTag(data.entries, tag));
 </script>
 
-<svelte:head><title>{SITE_TITLE}</title></svelte:head>
+<svelte:head><title>{tag ? `${tag} · ${SITE_TITLE}` : SITE_TITLE}</title></svelte:head>
 
 <h1>{SITE_TITLE}</h1>
 
@@ -17,9 +21,13 @@
 	</div>
 {/if}
 
-{#if data.entries.length}
+{#if tag}
+	<p class="filter">Tagged <strong>{tag}</strong> <a href="/">Show all</a></p>
+{/if}
+
+{#if entries.length}
 	<ol>
-		{#each data.entries as entry (entry.id)}
+		{#each entries as entry (entry.id)}
 			<li>
 				<a href="/entries/{entry.id}">{entry.title}</a>
 				<span>{[entry.dateText, entry.hidden && 'hidden'].filter(Boolean).join(' · ')}</span>
@@ -27,7 +35,7 @@
 		{/each}
 	</ol>
 {:else}
-	<p>No entries yet.</p>
+	<p>{tag ? 'No entries have this tag.' : 'No entries yet.'}</p>
 {/if}
 
 {#if data.isOwner}
@@ -45,6 +53,15 @@
 		margin: 0.75rem 0 0;
 		color: var(--muted);
 		font-size: 0.95rem;
+	}
+
+	.filter {
+		margin: 1.5rem 0 0;
+		overflow-wrap: anywhere;
+	}
+
+	.filter a {
+		margin-left: 0.75rem;
 	}
 
 	ol {

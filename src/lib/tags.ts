@@ -7,3 +7,15 @@ export function normalizeTag(text: string): string {
 export function parseTags(text: string): string[] {
 	return [...new Set(text.split(',').map(normalizeTag))].filter(Boolean).sort();
 }
+
+/** The landing page, showing only entries with a tag. */
+export const tagHref = (tag: string) => `/?tag=${encodeURIComponent(tag)}`;
+
+/** The tag that the landing page is filtered by, if any. */
+export const tagFrom = (url: { searchParams: Pick<URLSearchParams, 'get'> }) =>
+	normalizeTag(url.searchParams.get('tag') ?? '') || null;
+
+/** All entries, or only those with a tag. */
+export function withTag<T extends { tags: string[] }>(entries: T[], tag: string | null): T[] {
+	return tag ? entries.filter((entry) => entry.tags.includes(tag)) : entries;
+}

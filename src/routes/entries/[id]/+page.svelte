@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SITE_TITLE } from '$app/env/public';
 	import EntryLinks from '#lib/EntryLinks.svelte';
+	import { tagHref } from '#lib/tags.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -23,7 +24,7 @@
 	<EntryLinks links={entry.links} />
 	{#if entry.tags.length}
 		<ul aria-label="Tags">
-			{#each entry.tags as tag (tag)}<li>{tag}</li>{/each}
+			{#each entry.tags as tag (tag)}<li><a href={tagHref(tag)}>{tag}</a></li>{/each}
 		</ul>
 	{/if}
 </article>
@@ -67,10 +68,16 @@
 		font-size: 0.95rem;
 	}
 
-	li {
+	li a {
+		display: block;
 		padding: 0.1rem 0.7rem;
 		border: 1px solid var(--rule);
 		border-radius: 1rem;
 		overflow-wrap: anywhere;
+		text-decoration: none;
+	}
+
+	li a:hover {
+		border-color: currentColor;
 	}
 </style>

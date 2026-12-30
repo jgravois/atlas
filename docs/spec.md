@@ -30,7 +30,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 2. Add an entry by dropping a GeoJSON, TCX, or GPX file onto the map, or choosing one.
 3. If the file has timestamps, the date is prefilled. Correct it or enter it by hand.
 4. Write something, add photo links, hide the entry if it shouldn't be public, then save.
-5. Return later to browse the map, and read or edit entries.
+5. Return later to browse the map, and read or edit entries. Clicking a tag narrows the map and list to entries that have it.
 
 ## Scope
 
@@ -49,6 +49,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 - Links to photos and albums, with inline images where possible
 - Public reading, with login required for authoring and for seeing your own hidden entries
 - Hide or unhide individual entries
+- Tag entries, and filter by one tag at a time: see [decision 0010](decisions/0010-tags.md)
 - Full export of entries, routes, and photo links _(proposed)_
 
 ### Later
