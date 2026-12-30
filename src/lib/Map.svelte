@@ -228,6 +228,7 @@
 
 	function fit(shape: Shape) {
 		map!.fitBounds(boundsOf(positionsOf(drawable(shape))), {
+			animate: false,
 			padding: 60,
 			maxZoom: Math.max(map!.getZoom(), closest(shape))
 		});
@@ -248,7 +249,6 @@
 		const entry = entries.find((entry) => entry.id === selectedId);
 		if (!entry) return;
 		// Routes and areas zoom to fit. Pins stay wide enough to show where in the world they are.
-		// MapLibre skips the animation for people who prefer reduced motion.
 		fit(entry);
 	});
 </script>
