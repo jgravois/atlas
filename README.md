@@ -24,7 +24,7 @@ To start over, stop the dev server, delete the `data` folder, and seed again. Se
 
 ### Sign in
 
-Reading needs no setup. To sign in, copy `.env.example` to `.env`, set `OWNER_PASSWORD`, and restart the dev server.
+Reading needs no setup. To sign in, copy `.env.example` to `.env`, set `OWNER_PASSWORD`, and restart the dev server. Then go to `/login`, which nothing links to.
 
 ## Docs
 

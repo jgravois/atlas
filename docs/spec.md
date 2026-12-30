@@ -25,7 +25,7 @@ An entry has:
 
 Anyone can browse the map and read public entries without logging in. To add to it, the author does this:
 
-1. Log in and see all of your entries on the map, including hidden ones.
+1. Log in at `/login`, which the site doesn't link to, and see all of your entries on the map, including hidden ones.
 2. Add an entry by dropping a GeoJSON, TCX, or GPX file onto the map, or choosing one.
 3. If the file has timestamps, the date is prefilled. Correct it or enter it by hand.
 4. Write something, add photo links, hide the entry if it shouldn't be public, then save.

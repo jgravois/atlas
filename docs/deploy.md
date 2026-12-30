@@ -26,7 +26,7 @@ This adds your app's name to `fly.toml`.
 
 ## 2. Choose a password
 
-This is how you sign in to write. It needs at least 12 characters, and a random one from your password manager is best.
+This is how you sign in to write, at `/login` on your site. Visitors don't need that page, so nothing links to it. It needs at least 12 characters, and a random one from your password manager is best.
 
 ```sh
 fly secrets set OWNER_PASSWORD='...'

@@ -30,13 +30,11 @@
 	<p>No entries yet.</p>
 {/if}
 
-<footer>
-	{#if data.isOwner}
+{#if data.isOwner}
+	<footer>
 		<form method="POST" action="/logout"><button class="text-button">Sign out</button></form>
-	{:else}
-		<a href="/login">Sign in</a>
-	{/if}
-</footer>
+	</footer>
+{/if}
 
 <style>
 	.write {
