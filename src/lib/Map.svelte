@@ -60,7 +60,7 @@
 	/** How far to zoom in on a shape at most. A lone pin needs its surroundings to make sense. */
 	const closest = (shape: Shape) => (drawable(shape).type === 'Point' ? 9 : 15);
 
-	/** Each entry gets a pin, and lines and areas are drawn too, so all can be found when zoomed out. */
+	/** Each entry gets a pin, and lines and areas are drawn too. Pins are for finding them when zoomed out. */
 	function features(list: EntrySummary[]): FeatureCollection {
 		return {
 			type: 'FeatureCollection',
@@ -81,11 +81,14 @@
 	}
 
 	const maxZoom = 24;
-	/** The zoom at which an area is wide enough to see, where a pin would suggest an exact spot. */
+	/** The zoom at which a line or area is big enough to see without a pin. */
 	function pinUntil(geometry: EntryGeometry): number {
-		if (geometry.type !== 'Polygon') return maxZoom;
-		const [west, , east] = boundsOf(positionsOf(geometry));
-		return Math.min(maxZoom, Math.log2((60 * 360) / (512 * Math.max(east - west, 1e-9))));
+		if (geometry.type === 'Point') return maxZoom;
+		const [west, south, east, north] = boundsOf(positionsOf(geometry));
+		// The map stretches north to south, more so farther from the equator.
+		const height = (north - south) / Math.cos((((south + north) / 2) * Math.PI) / 180);
+		const size = Math.max(east - west, height, 1e-9);
+		return Math.min(maxZoom, Math.log2((40 * 360) / (512 * size)));
 	}
 	const pinOpacity = [
 		'step',
