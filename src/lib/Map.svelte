@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { FeatureCollection } from 'geojson';
+	import type { FeatureCollection, Position } from 'geojson';
 	import type { ExpressionSpecification, GeoJSONSource, Map, MapOptions, PointLike } from 'maplibre-gl';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount } from 'svelte';
@@ -7,16 +7,18 @@
 	import { goto } from '$app/navigation';
 	import { useDraft } from './draft.svelte.ts';
 	import { repairBasemap } from './basemap.ts';
-	import { boundsOf, drawable, pinPosition, positionsOf, type Bounds, type Shape } from './shapes.ts';
+	import { boundsOf, drawable, pinPosition, positionsOf, type Shape } from './shapes.ts';
 	import type { EntryGeometry, EntrySummary } from './types.ts';
 
 	interface Props {
 		entries: EntrySummary[];
 		selectedId: number | null;
+		/** Whether this is the landing page, which shows the whole globe. */
+		isHome: boolean;
 		/** Whether files can be dropped here. */
 		canImport: boolean;
 	}
-	let { entries, selectedId, canImport }: Props = $props();
+	let { entries, selectedId, isHome, canImport }: Props = $props();
 
 	const draft = useDraft();
 	const DRAFT_ID = -1;
@@ -53,10 +55,6 @@
 	function drop(event: DragEvent) {
 		dropping = false;
 		if (canImport && hasFiles(event)) draft.importFiles(event.dataTransfer!.files);
-	}
-
-	function bounds(list: EntrySummary[]): Bounds | undefined {
-		if (list.length) return boundsOf(list.flatMap((entry) => positionsOf(drawable(entry))));
 	}
 
 	/** How far to zoom in on a shape at most. A lone pin needs its surroundings to make sense. */
@@ -99,22 +97,25 @@
 		]).flat()
 	] as unknown as ExpressionSpecification;
 
-	/** Shows the selected entry, or else all of them, or as many as fit on one side of the globe. */
-	function openingView(): Partial<MapOptions> {
-		const selected = entries.find((entry) => entry.id === selectedId);
-		const box = bounds(selected ? [selected] : entries);
-		if (box && (selected || Math.max(box[2] - box[0], box[3] - box[1]) <= 90)) {
-			return {
-				bounds: box,
-				fitBoundsOptions: { padding: 60, maxZoom: selected ? closest(selected) : 12 }
-			};
-		}
-		// The newest entry comes first, so at least that one faces the front.
-		const [lng, lat] = entries.length ? pinPosition(drawable(entries[0])) : [0, 20];
+	/** The whole globe, turned so that a place faces the front. */
+	function globeView([lng, lat]: Position) {
 		const diameter = 0.85 * Math.min(container.clientWidth, container.clientHeight);
 		// At a given zoom, the globe is bigger the farther its center is from the equator.
 		const zoom = Math.log2((diameter * Math.PI * Math.cos((lat * Math.PI) / 180)) / 512);
-		return { center: [lng, lat], zoom };
+		return { center: [lng, lat] as [number, number], zoom };
+	}
+
+	/** Shows the selected entry, or else the globe with the newest entry in front. */
+	function openingView(): Partial<MapOptions> {
+		const selected = entries.find((entry) => entry.id === selectedId);
+		if (!selected) {
+			// The newest entry comes first.
+			return globeView(entries.length ? pinPosition(drawable(entries[0])) : [0, 20]);
+		}
+		return {
+			bounds: boundsOf(positionsOf(drawable(selected))),
+			fitBoundsOptions: { padding: 60, maxZoom: closest(selected) }
+		};
 	}
 
 	onMount(() => {
@@ -139,6 +140,7 @@
 			created.addControl(new maplibre.NavigationControl({ showCompass: false }));
 			const loading = created;
 			shownStyle = styleUrl;
+			wasHome = isHome;
 			loading.on('style.load', () => {
 				addLayers(loading);
 				map = loading;
@@ -252,6 +254,13 @@
 
 	$effect(() => {
 		if (map && draft.shape) fit(draft.shape);
+	});
+
+	let wasHome: boolean;
+	$effect(() => {
+		if (!map) return;
+		if (isHome && !wasHome) map.jumpTo(globeView(map.getCenter().toArray()));
+		wasHome = isHome;
 	});
 
 	let shownId: number | null | undefined;

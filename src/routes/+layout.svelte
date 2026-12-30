@@ -16,7 +16,7 @@
 </svelte:head>
 
 <div class="shell">
-	<div class="map"><Map entries={data.entries} {selectedId} canImport={data.isOwner} /></div>
+	<div class="map"><Map entries={data.entries} {selectedId} isHome={page.route.id === '/'} canImport={data.isOwner} /></div>
 	{#key page.url.pathname}
 		<main>
 			{#if draft.importProblem}

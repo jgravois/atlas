@@ -37,7 +37,7 @@ Anyone can browse the map and read public entries without logging in. To add to 
 
 - Evergreen browsers only
 - Viewing entries works well on any screen size; authoring is designed for desktop
-- The map is a globe
+- The map is a globe, and the landing page always shows all of it
 - Light or dark to match the device, with no setting to change it
 - Places come from files, not drawing tools: see [decision 0009](decisions/0009-places-from-files.md)
 - Render markdown
