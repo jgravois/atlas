@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { FeatureCollection } from 'geojson';
-	import type { ExpressionSpecification, GeoJSONSource, Map, PointLike } from 'maplibre-gl';
+	import type { ExpressionSpecification, GeoJSONSource, Map, MapOptions, PointLike } from 'maplibre-gl';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -99,6 +99,24 @@
 		]).flat()
 	] as unknown as ExpressionSpecification;
 
+	/** Shows the selected entry, or else all of them, or as many as fit on one side of the globe. */
+	function openingView(): Partial<MapOptions> {
+		const selected = entries.find((entry) => entry.id === selectedId);
+		const box = bounds(selected ? [selected] : entries);
+		if (box && (selected || Math.max(box[2] - box[0], box[3] - box[1]) <= 90)) {
+			return {
+				bounds: box,
+				fitBoundsOptions: { padding: 60, maxZoom: selected ? closest(selected) : 12 }
+			};
+		}
+		// The newest entry comes first, so at least that one faces the front.
+		const [lng, lat] = entries.length ? pinPosition(drawable(entries[0])) : [0, 20];
+		const diameter = 0.85 * Math.min(container.clientWidth, container.clientHeight);
+		// At a given zoom, the globe is bigger the farther its center is from the equator.
+		const zoom = Math.log2((diameter * Math.PI * Math.cos((lat * Math.PI) / 180)) / 512);
+		return { center: [lng, lat], zoom };
+	}
+
 	onMount(() => {
 		let removed = false;
 		let created: Map | undefined;
@@ -111,14 +129,12 @@
 			if (removed) return;
 			maplibre.setWorkerUrl(worker.default);
 
-			const selected = entries.filter((entry) => entry.id === selectedId);
 			created = new maplibre.Map({
 				container,
 				style: styleUrl,
 				// Also applies when the theme changes the style later.
 				transformStyle: (_, next) => ({ ...repairBasemap(next), projection: { type: 'globe' } }),
-				bounds: bounds(selected.length ? selected : entries),
-				fitBoundsOptions: { padding: 60, maxZoom: selected[0] ? closest(selected[0]) : 12 }
+				...openingView()
 			});
 			created.addControl(new maplibre.NavigationControl({ showCompass: false }));
 			const loading = created;
