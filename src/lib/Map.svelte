@@ -29,16 +29,12 @@
 	});
 
 	const darkMode = new MediaQuery('prefers-color-scheme: dark');
-	const theme = $derived(
-		darkMode.current
-			? { style: 'dark', ink: '#dce6e3', halo: '#121a19' }
-			: { style: 'positron', ink: '#17302e', halo: '#fff' }
-	);
-	const styleUrl = $derived(`https://tiles.openfreemap.org/styles/${theme.style}`);
+	const theme = $derived(darkMode.current ? 'dark' : 'positron');
+	const styleUrl = $derived(`https://tiles.openfreemap.org/styles/${theme}`);
 	// Lime needs a dark outline to stand out on the light basemap.
 	const lime = '#a3e635';
 	const outline = '#17302e';
-	const clickable = ['pins', 'titles', 'route-targets', 'areas'];
+	const clickable = ['pins', 'route-targets', 'areas'];
 
 	let container: HTMLDivElement;
 	let map = $state.raw<Map>();
@@ -74,7 +70,6 @@
 				const geometry = drawable(entry);
 				const properties = {
 					id: entry.id,
-					title: entry.title,
 					path: `/entries/${entry.id}`,
 					pinUntil: pinUntil(geometry)
 				};
@@ -199,21 +194,6 @@
 				'circle-opacity': pinOpacity,
 				'circle-stroke-opacity': pinOpacity
 			}
-		});
-		map.addLayer({
-			id: 'titles',
-			type: 'symbol',
-			source: 'entries',
-			filter: ['==', ['geometry-type'], 'Point'],
-			layout: {
-				'text-field': ['get', 'title'],
-				'text-font': ['Noto Sans Regular'],
-				'text-size': 13,
-				'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
-				'text-radial-offset': 1,
-				'text-justify': 'auto'
-			},
-			paint: { 'text-color': theme.ink, 'text-halo-color': theme.halo, 'text-halo-width': 1.5 }
 		});
 	}
 
