@@ -13,8 +13,6 @@
 <h1>Sign in</h1>
 
 <form method="POST" {@attach enhance()}>
-	<!-- Password managers use this to label what they save. -->
-	<input type="text" name="username" value="owner" autocomplete="username" hidden />
 	<label for="password">Password</label>
 	<input
 		id="password"
