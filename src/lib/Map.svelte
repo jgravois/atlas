@@ -121,7 +121,7 @@
 				container,
 				style: styleUrl,
 				// Also applies when the theme changes the style later.
-				transformStyle: (_, next) => repairBasemap(next),
+				transformStyle: (_, next) => ({ ...repairBasemap(next), projection: { type: 'globe' } }),
 				bounds: bounds(selected.length ? selected : entries),
 				fitBoundsOptions: { padding: 60, maxZoom: selected[0] ? closest(selected[0]) : 12 }
 			});
