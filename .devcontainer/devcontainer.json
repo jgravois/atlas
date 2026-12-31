@@ -1,8 +1,23 @@
 {
-  "image": "node:26",
-  "forwardPorts": [],
-  // The project folder is shared from the host, and Git sometimes sees the wrong owner for it.
-  "postAttachCommand": ["git", "config", "--system", "--replace-all", "safe.directory", "${containerWorkspaceFolder}", "^${containerWorkspaceFolder}$"],
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "node",
+  // Stops programs like su from regaining root.
+  "runArgs": [
+    "--security-opt=no-new-privileges"
+  ],
+  "postCreateCommand": "npm ci",
+  // --global because 'node' is a non-root user
+  "postAttachCommand": [
+    "git",
+    "config",
+    "--global",
+    "--replace-all",
+    "safe.directory",
+    "${containerWorkspaceFolder}",
+    "^${containerWorkspaceFolder}$"
+  ],
   "customizations": {
     "vscode": {
       "extensions": [
