@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { nameEntry } from '../dates.ts';
+import { roundCoordinate } from '../shapes.ts';
 import type { Entry, EntryLink, EntrySummary, EntryValues } from '../types.ts';
 import { renderMarkdown } from './markdown.ts';
 
@@ -98,7 +99,10 @@ export function saveEntry(db: DatabaseSync, values: EntryValues, id: number | nu
 		startsOn: values.startsOn,
 		endsOn: values.endsOn,
 		dateLabel: values.dateLabel,
-		geometry: JSON.stringify(values.geometry),
+		// The only numbers in a geometry are its coordinates.
+		geometry: JSON.stringify(values.geometry, (_, value) =>
+			typeof value === 'number' ? roundCoordinate(value) : value
+		),
 		radius: values.radius,
 		hidden: Number(values.hidden)
 	};

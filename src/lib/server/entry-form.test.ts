@@ -71,3 +71,18 @@ test('entries can be added, changed, and deleted', () => {
 	assert.equal(getEntryValues(db, id), null);
 	assert.equal(db.prepare('SELECT 1 FROM entry_tag').get(), undefined);
 });
+
+test('coordinates are saved with at most six decimals', () => {
+	const db = openDb(':memory:');
+	const save = (geometry: object, id?: number) =>
+		saveEntry(db, parse({ geometry: JSON.stringify(geometry) }).values!, id);
+
+	const id = save({ type: 'Point', coordinates: [-122.123456789, 42.9] });
+	assert.deepEqual(getEntryValues(db, id)?.geometry.coordinates, [-122.123457, 42.9]);
+
+	const corner = [0.00000049, 1.9999999];
+	save({ type: 'Polygon', coordinates: [[corner, [3.1234564, 2], [3, 4], corner]] }, id);
+	assert.deepEqual(getEntryValues(db, id)?.geometry.coordinates, [
+		[[0, 2], [3.123456, 2], [3, 4], [0, 2]]
+	]);
+});

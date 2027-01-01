@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection, LineString, MultiLineString, Position } from 'geojson';
-import { distance, parseShape } from './shapes.ts';
+import { distance, parseShape, roundCoordinate } from './shapes.ts';
 import type { EntryValues } from './types.ts';
 
 /** Problems worth showing to the person importing a file. */
@@ -8,8 +8,6 @@ export class ImportError extends Error {}
 const TOLERANCE_METERS = 5;
 /** Pieces of a ride closer than this are joined, such as laps or a short pause. */
 const JOIN_METERS = 100;
-
-const round = (value: number) => Math.round(value * 1e5) / 1e5;
 
 /** Drops the points that a line passes within the tolerance of anyway (Ramer–Douglas–Peucker). */
 export function simplify(line: Position[], tolerance = TOLERANCE_METERS): Position[] {
@@ -67,7 +65,7 @@ export function routeFrom(
 			// Some devices write 0, 0 until they know where they are.
 			const line = part
 				.filter(([lng, lat]) => Number.isFinite(lng) && Number.isFinite(lat) && (lng || lat))
-				.map(([lng, lat]) => [round(lng), round(lat)]);
+				.map(([lng, lat]) => [roundCoordinate(lng), roundCoordinate(lat)]);
 			if (!line.length) continue;
 			const previous = lines.at(-1);
 			if (previous && distance(previous.at(-1)!, line[0]) < joinMeters) previous.push(...line);
@@ -102,7 +100,7 @@ const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []
 const trim = (value: unknown): unknown => {
 	if (!Array.isArray(value)) return value;
 	return typeof value[0] === 'number'
-		? value.slice(0, 2).map((number) => (typeof number === 'number' ? round(number) : number))
+		? value.slice(0, 2).map((number) => (typeof number === 'number' ? roundCoordinate(number) : number))
 		: value.map(trim);
 };
 

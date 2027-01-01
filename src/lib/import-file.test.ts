@@ -69,7 +69,7 @@ const feature = (geometry: unknown, properties: unknown = null) => ({
 const collection = (...features: unknown[]) => ({ type: 'FeatureCollection', features });
 
 test('a place can be a collection, a feature, or a bare geometry', () => {
-	const pin = { type: 'Point', coordinates: [-122.12346, 42.9] };
+	const pin = { type: 'Point', coordinates: [-122.123457, 42.9] };
 	const named = feature(point, { name: ' Crater Lake ', color: 'red' });
 	assert.deepEqual(placeFrom(point), { geometry: pin, radius: null, title: '' });
 	for (const data of [named, collection(named), collection(feature(null), named)]) {

@@ -13,7 +13,7 @@ const EARTH_METERS = 6_371_008.8;
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 /** Six decimals is about 10 centimeters. */
-const round = (value: number) => Math.round(value * 1e6) / 1e6;
+export const roundCoordinate = (value: number) => Math.round(value * 1e6) / 1e6;
 
 export function distance([lng1, lat1]: Position, [lng2, lat2]: Position): number {
 	const a =
@@ -36,7 +36,7 @@ export function circleToPolygon([lng, lat]: Position, radius: number, sides = 64
 			Math.sin(bearing) * Math.sin(angle) * Math.cos(y),
 			Math.cos(angle) - Math.sin(y) * Math.sin(y2)
 		);
-		return [round(lng + degrees(dx)), round(degrees(y2))];
+		return [roundCoordinate(lng + degrees(dx)), roundCoordinate(degrees(y2))];
 	});
 	return { type: 'Polygon', coordinates: [[...ring, ring[0]]] };
 }
