@@ -34,6 +34,7 @@ SvelteKit, TypeScript, MapLibre, and SQLite, deployed as a single machine on Fly
 - Each deployment is one person's journal. Don't model users in the database.
 - Anything that differs between deployments is a setting in `src/env.ts`, never a code change.
 - Never commit personal data, such as GeoJSON, TCX, or GPX files or the database.
+- Reuse or extend existing code before writing something new.
 
 ## Commits
 
